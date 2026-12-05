@@ -65,39 +65,39 @@ postgres:
         # jsonb: ST_AsMVT writes each key as a tile property (georef_id, length_m, ...)
         details: details
 
-    knw_candidates:
-      schema: grb
-      table: knw_candidates
-      srid: 3857
-      geometry_column: geom
-      id_column: fid
-      clip_geom: true
-      buffer: 64
-      extent: 4096
-      minzoom: 10
-      maxzoom: 22
-      properties:
-        fid: fid
-        source: source
-        entity: entity
-        source_id: source_id
-        source_ref: source_ref
-        type_code: type_code
-        type_label: type_label
-        survey_date: survey_date
-        origin_label: origin_label
-        area_m2: area_m2
-        parent_id: parent_id
-        parent_type_label: parent_type_label
-        parent_part_count: parent_part_count
-        parent_area_m2: parent_area_m2
-        addresses: addresses
-        street_names: street_names
-        postcodes: postcodes
-        municipalities: municipalities
-        address_count: address_count
-        # jsonb: ST_AsMVT writes each key as a tile property (georef_id, length_m, ...)
-        details: details
+    # knw_candidates:
+    #   schema: grb
+    #   table: knw_candidates
+    #   srid: 3857
+    #   geometry_column: geom
+    #   id_column: fid
+    #   clip_geom: true
+    #   buffer: 64
+    #   extent: 4096
+    #   minzoom: 10
+    #   maxzoom: 22
+    #   properties:
+    #     fid: fid
+    #     source: source
+    #     entity: entity
+    #     source_id: source_id
+    #     source_ref: source_ref
+    #     type_code: type_code
+    #     type_label: type_label
+    #     survey_date: survey_date
+    #     origin_label: origin_label
+    #     area_m2: area_m2
+    #     parent_id: parent_id
+    #     parent_type_label: parent_type_label
+    #     parent_part_count: parent_part_count
+    #     parent_area_m2: parent_area_m2
+    #     addresses: addresses
+    #     street_names: street_names
+    #     postcodes: postcodes
+    #     municipalities: municipalities
+    #     address_count: address_count
+    #     # jsonb: ST_AsMVT writes each key as a tile property (georef_id, length_m, ...)
+    #     details: details
 
     picc_candidates:
       schema: picc
