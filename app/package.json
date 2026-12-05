@@ -23,12 +23,12 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-vue-next": "^1.0.0",
-    "maplibre-gl": "^6.16.0",
-    "mapshaper": "^0.7.101",
-    "nuxt": "^4.6.4",
+    "maplibre-gl": "^6.20.0",
+    "mapshaper": "^0.8.14",
+    "nuxt": "^4.7.0",
     "pg": "^8.23.1",
     "radix-vue": "^1.9.17",
-    "tailwind-merge": "^3.7.0",
+    "tailwind-merge": "^3.7.1",
     "vue": "^3.5.44"
   },
   "devDependencies": {
