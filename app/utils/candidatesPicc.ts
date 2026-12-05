@@ -51,7 +51,7 @@ export function piccTags(props: CandidateProperties): Record<string, string> {
       break
     // Commerce ou service
     case 'mag':
-      tags.building = 'commercial' // https://wiki.openstreetmap.org/wiki/Tag:building%3Dcommercial
+      tags.building = 'retail' // https://wiki.openstreetmap.org/wiki/Tag:building%3Dcommercial
       break
     // Police
     case 'pol':
