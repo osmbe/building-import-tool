@@ -14,7 +14,7 @@ export function piccTags(props: CandidateProperties): Record<string, string> {
   switch (code) {
     // Administration
     case 'adm':
-      tags.building = 'public' // https://wiki.openstreetmap.org/wiki/Tag:building%3Dpublic
+      tags.building = 'civic' // https://wiki.openstreetmap.org/wiki/Tag:building%3Dcivic
       break
     // Habitation
     case 'bat':
@@ -31,7 +31,7 @@ export function piccTags(props: CandidateProperties): Record<string, string> {
       break
     // Culture, sport ou loisir
     case 'cul':
-      tags.building = 'public' // https://wiki.openstreetmap.org/wiki/Tag:building%3Dpublic
+      tags.building = 'civic' // https://wiki.openstreetmap.org/wiki/Tag:building%3Dcivic
       break
     // Agricole
     case 'frm':
@@ -51,7 +51,7 @@ export function piccTags(props: CandidateProperties): Record<string, string> {
       break
     // Commerce ou service
     case 'mag':
-      tags.building = 'retail' // https://wiki.openstreetmap.org/wiki/Tag:building%3Dcommercial
+      tags.building = 'retail' // https://wiki.openstreetmap.org/wiki/Tag:building%3Dretail
       break
     // Police
     case 'pol':
