@@ -40,7 +40,6 @@ export function piccTags(props: CandidateProperties): Record<string, string> {
     // Maison communale
     case 'hdv':
       tags.building = 'townhall' // https://wiki.openstreetmap.org/wiki/Tag:building%3Dtownhall
-      tags.amenity = 'townhall' // https://wiki.openstreetmap.org/wiki/Tag:amenity%3Dtownhall
       break
     // Hôpital
     case 'hop':
@@ -57,12 +56,10 @@ export function piccTags(props: CandidateProperties): Record<string, string> {
     // Police
     case 'pol':
       tags.building = 'police' // https://wiki.openstreetmap.org/wiki/Tag:building%3Dpolice
-      tags.amenity = 'police' // https://wiki.openstreetmap.org/wiki/Tag:amenity%3Dpolice
       break
     // Pompier
     case 'pom':
       tags.building = 'fire_station' // https://wiki.openstreetmap.org/wiki/Tag:building%3Dfire_station
-      tags.amenity = 'fire_station' // https://wiki.openstreetmap.org/wiki/Tag:amenity%3Dfire_station
       break
     // Prison
     case 'pri':
