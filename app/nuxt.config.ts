@@ -41,9 +41,27 @@ export default defineNuxtConfig({
     corsHandler: {
       origin: ['http://localhost:3000', 'http://127.0.0.1:3000', process.env.BASE_URL ?? ''].filter(Boolean)
     },
+    headers: {
       contentSecurityPolicy: {
-        'connect-src': ["'self'", 'https://tile.openstreetmap.be', 'https://geo.api.vlaanderen.be', 'https://geoservices-urbis.irisnet.be', 'https://geoservices.wallonie.be', 'https://nominatim.openstreetmap.org', 'http://127.0.0.1:8111', 'https://127.0.0.1:8112'],
-        'img-src': ["'self'", 'data:', 'https://tile.openstreetmap.be', 'https://geo.api.vlaanderen.be', 'https://geoservices-urbis.irisnet.be', 'https://geoservices.wallonie.be']
+        'connect-src': [
+          "'self'",
+          'https://tile.openstreetmap.be',
+          'https://geo.api.vlaanderen.be',
+          'https://geoservices-urbis.irisnet.be',
+          'https://geoservices.wallonie.be',
+          'https://nominatim.openstreetmap.org',
+          'http://127.0.0.1:8111', // JOSM
+          'https://127.0.0.1:8112' // JOSM HTTPS
+        ],
+        'img-src': [
+          "'self'",
+          'data:',
+          'https://tile.openstreetmap.be',
+          'https://geo.api.vlaanderen.be',
+          'https://geoservices-urbis.irisnet.be',
+          'https://geoservices.wallonie.be'
+        ]
+      }
     },
     rateLimiter: false
   },
