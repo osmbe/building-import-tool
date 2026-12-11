@@ -18,7 +18,7 @@ export default defineNuxtConfig({
     host: '0.0.0.0', // Listen on all network interfaces (allows both localhost and 127.0.0.1)
     port: 3000
   },
-  modules: [],
+  modules: ['nuxt-security'],
   runtimeConfig: {
     // Private keys (only available server-side)
     jwtSecret: process.env.JWT_SECRET,
