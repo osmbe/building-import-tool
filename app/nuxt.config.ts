@@ -47,7 +47,8 @@ export default defineNuxtConfig({
       ]
     },
     headers: {
-      contentSecurityPolicy: false
+      contentSecurityPolicy: false,
+      crossOriginEmbedderPolicy: false
     },
     rateLimiter: false
   },
