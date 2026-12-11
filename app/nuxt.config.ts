@@ -39,11 +39,15 @@ export default defineNuxtConfig({
   },
   security: {
     corsHandler: {
-      origin: ['http://localhost:3000', 'http://127.0.0.1:3000', process.env.BASE_URL ?? ''].filter(Boolean)
+      origin: [
+        ...(process.env.BASE_URL ? [process.env.BASE_URL] : []),
+        'http://localhost:3000',
+        'http://127.0.0.1:3000'
+      ]
     },
     headers: {
       contentSecurityPolicy: {
-'connect-src': [
+        'connect-src': [
           "'self'",
           ...(process.env.BASE_URL ? [process.env.BASE_URL] : []),
           'https://tile.openstreetmap.be',
@@ -53,7 +57,7 @@ export default defineNuxtConfig({
           'https://nominatim.openstreetmap.org',
           'http://127.0.0.1:8111', // JOSM
           'https://127.0.0.1:8112' // JOSM HTTPS
-        ]
+        ],
         'img-src': [
           "'self'",
           'data:',
