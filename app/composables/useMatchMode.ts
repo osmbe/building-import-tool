@@ -10,16 +10,11 @@ import type { MatchMode } from '~/utils/matchMode'
 
 const matchMode = ref<MatchMode>('geometry')
 const geometryThreshold = ref(0.85)
-// Issue #9: opt-in to sourcing OSM buildings live from Overpass instead of the daily Postgres mirror.
 const useOverpass = ref(false)
 
 export function useMatchMode() {
   const setMatchMode = (mode: MatchMode) => {
     matchMode.value = mode
-  }
-
-  const toggleMatchMode = () => {
-    matchMode.value = matchMode.value === 'geometry' ? 'source' : 'geometry'
   }
 
   const setGeometryThreshold = (value: number) => {
@@ -37,7 +32,6 @@ export function useMatchMode() {
     setGeometryThreshold,
     setMatchMode,
     setUseOverpass,
-    toggleMatchMode,
     useOverpass
   }
 }

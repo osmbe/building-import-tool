@@ -16,20 +16,12 @@ describe('useMatchMode', () => {
   })
 
   it('shares state between callers', () => {
+    useMatchMode().setMatchMode('geometry')
+    expect(useMatchMode().matchMode.value).toBe('geometry')
+    useMatchMode().setMatchMode('source')
+    expect(useMatchMode().matchMode.value).toBe('source')
     useMatchMode().setMatchMode('both')
     expect(useMatchMode().matchMode.value).toBe('both')
-  })
-
-  it('toggles between geometry and source', () => {
-    const m = useMatchMode()
-    m.toggleMatchMode()
-    expect(m.matchMode.value).toBe('source')
-    m.toggleMatchMode()
-    expect(m.matchMode.value).toBe('geometry')
-    // 'both' is not geometry, so it toggles to geometry
-    m.setMatchMode('both')
-    m.toggleMatchMode()
-    expect(m.matchMode.value).toBe('geometry')
   })
 
   it('clamps the geometry threshold to [0.3, 0.95] and ignores NaN', () => {
