@@ -38,6 +38,7 @@ export default defineNuxtConfig({
     }
   },
   security: {
+    contentSecurityPolicyReportOnly: true,
     corsHandler: {
       origin: [
         ...(process.env.BASE_URL ? [process.env.BASE_URL] : []),
@@ -46,28 +47,8 @@ export default defineNuxtConfig({
       ]
     },
     headers: {
-      contentSecurityPolicy: {
-        'worker-src': ["'self'", 'blob:'],
-        'connect-src': [
-          "'self'",
-          ...(process.env.BASE_URL ? [process.env.BASE_URL] : []),
-          'https://tile.openstreetmap.be',
-          'https://geo.api.vlaanderen.be',
-          'https://geoservices-urbis.irisnet.be',
-          'https://geoservices.wallonie.be',
-          'https://nominatim.openstreetmap.org',
-          'http://127.0.0.1:8111', // JOSM
-          'https://127.0.0.1:8112' // JOSM HTTPS
-        ],
-        'img-src': [
-          "'self'",
-          'data:',
-          'https://tile.openstreetmap.be',
-          'https://geo.api.vlaanderen.be',
-          'https://geoservices-urbis.irisnet.be',
-          'https://geoservices.wallonie.be'
-        ]
-      }
+      contentSecurityPolicy: false,
+      crossOriginEmbedderPolicy: false
     },
     rateLimiter: false
   },
