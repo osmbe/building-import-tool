@@ -18,7 +18,7 @@ export default defineNuxtConfig({
     host: '0.0.0.0', // Listen on all network interfaces (allows both localhost and 127.0.0.1)
     port: 3000
   },
-  modules: [],
+  modules: ['nuxt-security'],
   runtimeConfig: {
     // Private keys (only available server-side)
     jwtSecret: process.env.JWT_SECRET,
@@ -36,6 +36,40 @@ export default defineNuxtConfig({
       osmClientId: process.env.OSM_CLIENT_ID,
       osmRedirectUri: process.env.OSM_REDIRECT_URI
     }
+  },
+  security: {
+    corsHandler: {
+      origin: [
+        ...(process.env.BASE_URL ? [process.env.BASE_URL] : []),
+        'http://localhost:3000',
+        'http://127.0.0.1:3000'
+      ]
+    },
+    headers: {
+      contentSecurityPolicy: {
+        'worker-src': ["'self'", 'blob:'],
+        'connect-src': [
+          "'self'",
+          ...(process.env.BASE_URL ? [process.env.BASE_URL] : []),
+          'https://tile.openstreetmap.be',
+          'https://geo.api.vlaanderen.be',
+          'https://geoservices-urbis.irisnet.be',
+          'https://geoservices.wallonie.be',
+          'https://nominatim.openstreetmap.org',
+          'http://127.0.0.1:8111', // JOSM
+          'https://127.0.0.1:8112' // JOSM HTTPS
+        ],
+        'img-src': [
+          "'self'",
+          'data:',
+          'https://tile.openstreetmap.be',
+          'https://geo.api.vlaanderen.be',
+          'https://geoservices-urbis.irisnet.be',
+          'https://geoservices.wallonie.be'
+        ]
+      }
+    },
+    rateLimiter: false
   },
   ssr: false,
   typescript: { strict: true, typeCheck: false },

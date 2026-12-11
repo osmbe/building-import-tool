@@ -26,6 +26,7 @@
     "maplibre-gl": "^6.20.0",
     "mapshaper": "^0.8.14",
     "nuxt": "^4.7.0",
+    "nuxt-security": "^2.7.0",
     "pg": "^8.23.1",
     "radix-vue": "^1.9.17",
     "tailwind-merge": "^3.7.1",

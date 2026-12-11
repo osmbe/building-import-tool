@@ -11,6 +11,7 @@ x-db-env: &db-env
   POSTGRES_PORT: "5432"
   POSTGRES_USER: be2osm
   POSTGRES_PASSWORD: be2osm
+  BASE_URL: http://localhost:3000
 
 x-martin: &martin
   image: ghcr.io/maplibre/martin:1.16.1
