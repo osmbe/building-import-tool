@@ -37,6 +37,11 @@ export default defineNuxtConfig({
       osmRedirectUri: process.env.OSM_REDIRECT_URI
     }
   },
+  security: {
+    corsHandler: {
+      origin: ['http://localhost:3000', 'http://127.0.0.1:3000', process.env.BASE_URL ?? ''].filter(Boolean)
+    }
+  },
   ssr: false,
   typescript: { strict: true, typeCheck: false },
   vite: {
