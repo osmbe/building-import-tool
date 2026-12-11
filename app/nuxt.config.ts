@@ -69,7 +69,8 @@ export default defineNuxtConfig({
           'https://geoservices-urbis.irisnet.be',
           'https://geoservices.wallonie.be'
         ],
-        'worker-src': ["'self'"]
+        'script-src': ["'self'", 'blob:'],
+        'worker-src': ["'self'", 'blob:']
       }
     },
     rateLimiter: false
