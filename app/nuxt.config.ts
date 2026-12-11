@@ -38,6 +38,7 @@ export default defineNuxtConfig({
     }
   },
   security: {
+    contentSecurityPolicyReportOnly: true,
     corsHandler: {
       origin: [
         ...(process.env.BASE_URL ? [process.env.BASE_URL] : []),
@@ -47,7 +48,6 @@ export default defineNuxtConfig({
     },
     headers: {
       contentSecurityPolicy: {
-        'worker-src': ["'self'", 'blob:'],
         'connect-src': [
           "'self'",
           ...(process.env.BASE_URL ? [process.env.BASE_URL] : []),
@@ -62,11 +62,13 @@ export default defineNuxtConfig({
         'img-src': [
           "'self'",
           'data:',
+          'https://openstreetmap.org', // OSM avatar
           'https://tile.openstreetmap.be',
           'https://geo.api.vlaanderen.be',
           'https://geoservices-urbis.irisnet.be',
           'https://geoservices.wallonie.be'
-        ]
+        ],
+        'worker-src': ["'self'", 'blob:']
       }
     },
     rateLimiter: false
