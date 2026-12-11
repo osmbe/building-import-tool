@@ -47,6 +47,7 @@ export default defineNuxtConfig({
     },
     headers: {
       contentSecurityPolicy: {
+        'worker-src': ["'self'", 'blob:'],
         'connect-src': [
           "'self'",
           ...(process.env.BASE_URL ? [process.env.BASE_URL] : []),
