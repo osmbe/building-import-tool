@@ -4,6 +4,7 @@ import {
   type MapGeoJSONFeature,
   type MapOptions,
   NavigationControl,
+  setWorkerCount,
   setWorkerUrl
 } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
@@ -15,6 +16,10 @@ import { loadPiccBuildingsLayer } from './useMapLibre/layers/piccBuildings'
 import { loadUrbisBuildingsLayer } from './useMapLibre/layers/urbisBuildings'
 
 setWorkerUrl(workerUrl)
+
+const cores = navigator.hardwareConcurrency || 1
+const workerCount = Math.min(4, Math.max(2, Math.round(cores / 2)))
+setWorkerCount(workerCount)
 
 export const useMapLibre = () => {
   const map = shallowRef<Map | null>(null)
