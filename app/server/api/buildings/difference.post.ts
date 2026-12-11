@@ -1,5 +1,5 @@
 import { queryGrb, queryOsm } from '~/server/utils/db'
-import {  CANDIDATE_COLUMNS, CANDIDATE_VIEWS, isCandidateSource } from '~/utils/candidates'
+import { CANDIDATE_COLUMNS, CANDIDATE_VIEWS, isCandidateSource } from '~/utils/candidates'
 import { type OsmSourceOidnInput, collectOsmSourceRefs } from '~/utils/osmSourceOidn'
 import { type OverpassBuildings, OverpassError, fetchOverpassBuildings } from '~/server/utils/overpass'
 
@@ -23,13 +23,7 @@ export type DifferenceResponse = GeoJSON.FeatureCollection & {
 export default defineEventHandler(async (event): Promise<DifferenceResponse | undefined> => {
   try {
     const body = await readBody(event)
-    const {
-      bounds,
-      matchMode,
-      dataSource,
-      geometryThreshold,
-      useOverpass = false
-    } = body
+    const { bounds, matchMode, dataSource, geometryThreshold, useOverpass = false } = body
 
     if (!Array.isArray(bounds) || bounds.length !== 4 || !bounds.every((v) => Number.isFinite(Number(v)))) {
       sendError(

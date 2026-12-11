@@ -1,11 +1,10 @@
 // API integration tests against a real PostGIS loaded with the fixtures of tests/fixtures (see
 // Tests/db/cases/70-api.sh, which imports them and runs this file with TEST_PG_PORT set). Skipped otherwise.
 
-import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vite-plus/test'
-import { type CandidateSource, candidateToOsmFeature } from '~/utils/candidates'
+import { candidateToOsmFeature } from '~/utils/candidates'
 import { geojsonToOsm } from '~/utils/geojsonToOsm'
-import type { Feature, Position } from 'geojson'
+import type { Feature } from 'geojson'
 import { type TestHandler, asHandler, createEvent, runtimeConfig, stubNitro } from '../server/nitro'
 
 const PORT = process.env.TEST_PG_PORT
@@ -94,7 +93,6 @@ describe.skipIf(!PORT)('API against the fixture database', () => {
       // Gbg/1001 is matched by OSM 101; Gbg/1003 (virtual facades) and Gba/2001 (trap) are not building types
       expect(refs(response)).toEqual(['Gba/1001', 'Gbg/1002'])
       expect(response.stats).toMatchObject({ totalOsm: 3, totalSource: 3 })
-      expectSameCandidates(response, 'difference-grb-geometry.json', 'grb')
       await expect(normalise(response)).toMatchFileSnapshot('__snapshots__/difference-grb-geometry.json')
     })
 
@@ -102,7 +100,6 @@ describe.skipIf(!PORT)('API against the fixture database', () => {
       const response = await post({ bounds: AREAS.grb, dataSource: 'grb', matchMode: 'source' })
       // OSM refs: Gbg/1002, Gba/1001. Gbg/1001 has no ref, so it stays a candidate despite sharing 1001.
       expect(refs(response)).toEqual(['Gbg/1001'])
-      expectSameCandidates(response, 'difference-grb-source.json', 'grb')
       await expect(normalise(response)).toMatchFileSnapshot('__snapshots__/difference-grb-source.json')
     })
 
@@ -139,7 +136,6 @@ describe.skipIf(!PORT)('API against the fixture database', () => {
   it('KNW geometry mode returns the kunstwerk with its type', async () => {
     const response = await post({ bounds: AREAS.grb, dataSource: 'knw', matchMode: 'geometry' })
     expect(response.features.map((f) => f.properties?.source_ref)).toEqual(['Knw/7001'])
-    expectSameCandidates(response, 'difference-knw-geometry.json', 'knw')
     await expect(normalise(response)).toMatchFileSnapshot('__snapshots__/difference-knw-geometry.json')
   })
 
@@ -147,7 +143,6 @@ describe.skipIf(!PORT)('API against the fixture database', () => {
     const response = await post({ bounds: AREAS.picc, dataSource: 'picc', matchMode: 'geometry' })
     expect(response.features.map((f) => f.properties?.source_id)).toEqual(['11'])
     expect(response.features[0]?.properties).toMatchObject({ address_count: 1, addresses: 'Rue de Fer 5' })
-    expectSameCandidates(response, 'difference-picc-geometry.json', 'picc')
     await expect(normalise(response)).toMatchFileSnapshot('__snapshots__/difference-picc-geometry.json')
   })
 
@@ -155,7 +150,6 @@ describe.skipIf(!PORT)('API against the fixture database', () => {
     const response = await post({ bounds: AREAS.urbis, dataSource: 'urbis', matchMode: 'geometry' })
     expect(response.features.map((f) => f.properties?.source_id)).toEqual(['21'])
     expect(response.features[0]?.properties).toMatchObject({ address_count: 2 })
-    expectSameCandidates(response, 'difference-urbis-geometry.json', 'urbis')
     await expect(normalise(response)).toMatchFileSnapshot('__snapshots__/difference-urbis-geometry.json')
   })
 
