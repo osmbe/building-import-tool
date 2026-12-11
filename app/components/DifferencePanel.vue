@@ -189,6 +189,10 @@ import { useLayersPanel } from '~/composables/useLayerPanel'
 import { useMatchMode } from '~/composables/useMatchMode'
 import { useToast } from '~/composables/useToast'
 import type { DifferenceResponse } from '~/server/api/buildings/difference.post'
+import { useRuntimeConfig } from '#app'
+
+// Runtime configuration
+const config = useRuntimeConfig()
 
 // Props and state for the difference panel component
 const { mapState } = defineProps<{ mapState: MapState }>()
@@ -387,7 +391,10 @@ const canExportToJOSM = computed(
 const refreshLiveOsmLayer = async (bounds: (number | undefined)[]): Promise<void> => {
   if (!map.value) return
 
-  const geojson: any = await $fetch('/api/buildings/osm-live', { body: { bounds }, method: 'POST' })
+  const geojson: any = await $fetch(`${config.public.baseURL}/api/buildings/osm-live`, {
+    body: { bounds },
+    method: 'POST'
+  })
 
   if (typeof map.value.getSource('osmlive') !== 'undefined') {
     map.value.removeLayer('osmlive-fill')
@@ -532,7 +539,7 @@ const calculateDifference = async (): Promise<void> => {
     else clearLiveOsmLayer()
 
     // Call backend API to calculate difference
-    const response = await $fetch('/api/buildings/difference', {
+    const response = await $fetch(`${config.public.baseURL}/api/buildings/difference`, {
       body: {
         bounds: extent,
         dataSource,

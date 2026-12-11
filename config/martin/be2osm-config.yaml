@@ -5,7 +5,11 @@
 listen_addresses: "0.0.0.0:3000"
 
 # CORS settings for web access
-cors: true
+cors:
+  origin:
+    - "http://localhost:3000"
+    - "http://127.0.0.1:3000"
+    - ${BASE_URL}
 
 # Set `TileJSON` URL path prefix.
 # This overrides the default path prefix for URLs in `TileJSON` responses.
