@@ -62,13 +62,14 @@ export default defineNuxtConfig({
         'img-src': [
           "'self'",
           'data:',
-          'https://openstreetmap.org', // OSM avatar
+          'https://www.openstreetmap.org', // OSM avatar
+          'https://openstreetmap-user-avatars.s3.dualstack.eu-west-1.amazonaws.com', // OSM avatar
           'https://tile.openstreetmap.be',
           'https://geo.api.vlaanderen.be',
           'https://geoservices-urbis.irisnet.be',
           'https://geoservices.wallonie.be'
         ],
-        'worker-src': ["'self'", 'blob:']
+        'worker-src': ["'self'"]
       }
     },
     rateLimiter: false
