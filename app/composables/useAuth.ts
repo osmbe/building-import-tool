@@ -1,5 +1,4 @@
 import { computed, onMounted, ref } from 'vue'
-import { useRuntimeConfig } from '#app'
 
 export interface OSMUser {
   id: number
@@ -46,10 +45,8 @@ export function useAuth() {
   }
 
   async function signOut() {
-    const config = useRuntimeConfig()
-
     try {
-      await $fetch(`${config.public.baseURL}/api/auth/osm-logout`, { method: 'POST' })
+      await $fetch('/api/auth/osm-logout', { method: 'POST' })
       user.value = null
     } catch (error) {
       console.error('Failed to sign out:', error)
