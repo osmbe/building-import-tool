@@ -41,6 +41,11 @@ export default defineNuxtConfig({
     corsHandler: {
       origin: ['http://localhost:3000', 'http://127.0.0.1:3000', process.env.BASE_URL ?? ''].filter(Boolean)
     },
+    headers: {
+      contentSecurityPolicy: {
+        'img-src': ["'self'", 'data:', 'https://www.openstreetmap.org/']
+      }
+    },
     rateLimiter: false
   },
   ssr: false,
