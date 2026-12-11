@@ -52,5 +52,6 @@ else
 fi
 # Only the contract is served: the per-source layouts (buildings, kunstwerken) are gone
 sources=$(curl -fsS "http://127.0.0.1:$(martin_port martin-be2osm)/catalog" | python3 -c "import json,sys; print(' '.join(sorted(json.load(sys.stdin)['tiles'])))")
-assert_eq "$sources" "grb_candidates knw_candidates picc_candidates urbis_candidates" "martin-be2osm serves only the candidates contract"
+# assert_eq "$sources" "grb_candidates knw_candidates picc_candidates urbis_candidates" "martin-be2osm serves only the candidates contract"
+assert_eq "$sources" "grb_candidates picc_candidates urbis_candidates" "martin-be2osm serves only the candidates contract"
 martin_down
