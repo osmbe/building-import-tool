@@ -40,7 +40,8 @@ export default defineNuxtConfig({
   security: {
     corsHandler: {
       origin: ['http://localhost:3000', 'http://127.0.0.1:3000', process.env.BASE_URL ?? ''].filter(Boolean)
-    }
+    },
+    rateLimiter: false
   },
   ssr: false,
   typescript: { strict: true, typeCheck: false },
