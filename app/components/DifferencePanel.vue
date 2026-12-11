@@ -392,7 +392,10 @@ const canExportToJOSM = computed(
 const refreshLiveOsmLayer = async (bounds: (number | undefined)[]): Promise<void> => {
   if (!map.value) return
 
-  const geojson: any = await $fetch(`${config.public.baseURL}/api/buildings/osm-live`, { body: { bounds }, method: 'POST' })
+  const geojson: any = await $fetch(`${config.public.baseURL}/api/buildings/osm-live`, {
+    body: { bounds },
+    method: 'POST'
+  })
 
   if (typeof map.value.getSource('osmlive') !== 'undefined') {
     map.value.removeLayer('osmlive-fill')
