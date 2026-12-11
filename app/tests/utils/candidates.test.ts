@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vite-plus/test'
 import {
-  CANDIDATES_CONTRACT,
   CANDIDATE_COLUMNS,
   CANDIDATE_VIEWS,
   type CandidateProperties,
@@ -61,11 +60,6 @@ describe('the candidates contract', () => {
   it('lists the columns of the views (tests/db/cases/16-candidates-contract.sh checks the database side)', () => {
     expect(CANDIDATE_COLUMNS[0]).toBe('fid')
     expect(CANDIDATE_COLUMNS).toHaveLength(20)
-  })
-
-  it('is the contract version the server bootstrap sends with its difference check', () => {
-    const script = readFileSync(new URL('../../../scripts/server-bootstrap.sh', import.meta.url), 'utf8')
-    expect(script).toContain(`"contract":${CANDIDATES_CONTRACT}}`)
   })
 
   it('recognises the sources', () => {

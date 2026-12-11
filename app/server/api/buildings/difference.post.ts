@@ -1,5 +1,5 @@
 import { queryGrb, queryOsm } from '~/server/utils/db'
-import { CANDIDATES_CONTRACT, CANDIDATE_COLUMNS, CANDIDATE_VIEWS, isCandidateSource } from '~/utils/candidates'
+import {  CANDIDATE_COLUMNS, CANDIDATE_VIEWS, isCandidateSource } from '~/utils/candidates'
 import { type OsmSourceOidnInput, collectOsmSourceRefs } from '~/utils/osmSourceOidn'
 import { type OverpassBuildings, OverpassError, fetchOverpassBuildings } from '~/server/utils/overpass'
 
@@ -15,10 +15,6 @@ export type DifferenceResponse = GeoJSON.FeatureCollection & {
   }
 }
 
-// Official buildings in view that have no match in OSM, for every source through the candidates contract
-// (grb.candidates, grb.knw_candidates, picc.candidates, urbis.candidates: utils/candidates.ts). Every feature
-// Carries the contract properties.
-//
 // Match modes:
 // - geometry: a candidate is matched by an OSM building that covers at least geometryThreshold of the candidate
 //   And of which the candidate covers at least as much (both directions, in EPSG:3857);
@@ -29,21 +25,11 @@ export default defineEventHandler(async (event): Promise<DifferenceResponse | un
     const body = await readBody(event)
     const {
       bounds,
-      matchMode = 'geometry',
-      dataSource = 'grb',
-      geometryThreshold = 0.85,
-      useOverpass = false,
-      contract
+      matchMode,
+      dataSource,
+      geometryThreshold,
+      useOverpass = false
     } = body
-
-    // Pages loaded before the contract (properties named per source) must not export these features
-    if (contract !== CANDIDATES_CONTRACT) {
-      sendError(
-        event,
-        createError({ statusCode: 409, statusMessage: 'BE2OSM was updated: reload the page to use the new version' })
-      )
-      return
-    }
 
     if (!Array.isArray(bounds) || bounds.length !== 4 || !bounds.every((v) => Number.isFinite(Number(v)))) {
       sendError(
@@ -76,7 +62,7 @@ export default defineEventHandler(async (event): Promise<DifferenceResponse | un
     }
 
     const threshold = Number(geometryThreshold)
-    if (Number.isNaN(threshold) || threshold < 0.3 || threshold > 0.95) {
+    if (matchMode !== 'source' && (Number.isNaN(threshold) || threshold < 0.3 || threshold > 0.95)) {
       sendError(
         event,
         createError({

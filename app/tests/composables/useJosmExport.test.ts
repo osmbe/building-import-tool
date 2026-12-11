@@ -151,7 +151,6 @@ describe('useJosmExport', () => {
       expect(xml).toContain('k="building" v="yes"')
       expect(xml).toContain('k="source:geometry:ref" v="Gbg/2664"')
       expect(xml).toContain('k="source:geometry:date" v="2023-03-15"')
-      // Only OSM tags are exported, not the contract properties
       expect(xml).not.toContain('parent_id')
       expect(globalThis.$fetch).not.toHaveBeenCalled()
     })

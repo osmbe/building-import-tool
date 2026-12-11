@@ -1,13 +1,9 @@
 // API integration tests against a real PostGIS loaded with the fixtures of tests/fixtures (see
 // Tests/db/cases/70-api.sh, which imports them and runs this file with TEST_PG_PORT set). Skipped otherwise.
-//
-// __snapshots__/legacy/ holds the difference responses of the API before the candidates contract (properties
-// Named per source). They characterise which candidates each source and match mode returns: the contract
-// Responses must hold the same candidates (same objects, same geometry) with the same stats, and the JOSM
-// Exports (export-*.osm, also recorded before the contract) must stay byte for byte the same.
+
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vite-plus/test'
-import { CANDIDATES_CONTRACT, type CandidateSource, candidateToOsmFeature } from '~/utils/candidates'
+import { type CandidateSource, candidateToOsmFeature } from '~/utils/candidates'
 import { geojsonToOsm } from '~/utils/geojsonToOsm'
 import type { Feature, Position } from 'geojson'
 import { type TestHandler, asHandler, createEvent, runtimeConfig, stubNitro } from '../server/nitro'
@@ -49,60 +45,6 @@ function normalise(response: DifferenceResponse): string {
   return `${JSON.stringify({ features, stats }, null, 2)}\n`
 }
 
-/** The object id of a pre-contract feature (properties named per source), as the contract's source_id. */
-const LEGACY_ID: Record<CandidateSource, (p: Record<string, unknown>) => string> = {
-  grb: (p) => `${String(p.entity)}/${String(p.oidn)}`,
-  knw: (p) => String(p.oidn),
-  picc: (p) => String(p.objectid),
-  urbis: (p) => String(p.building_id)
-}
-
-interface Candidate {
-  id: string
-  coordinates: number[]
-}
-
-const flat = (coordinates: unknown): number[] => (coordinates as Position[]).flat(Infinity) as number[]
-
-/** The candidates of a pre-contract snapshot: id and rounded coordinates, sorted by id. */
-function legacyCandidates(file: string, source: CandidateSource): { stats: Stats; candidates: Candidate[] } {
-  const snapshot = JSON.parse(readFileSync(new URL(`__snapshots__/legacy/${file}`, import.meta.url), 'utf8')) as {
-    stats: Stats
-    features: { properties: Record<string, unknown>; coordinates: unknown }[]
-  }
-  const candidates = snapshot.features
-    .map((f) => ({ coordinates: flat(f.coordinates), id: LEGACY_ID[source](f.properties) }))
-    .toSorted((a, b) => a.id.localeCompare(b.id))
-  return { candidates, stats: snapshot.stats }
-}
-
-/** The same for a contract response (GRB is identified by Entity/oidn, the others by their source id). */
-function contractCandidates(response: DifferenceResponse): { stats: Stats; candidates: Candidate[] } {
-  const candidates = response.features
-    .map((f) => ({
-      coordinates: flat(round((f.geometry as { coordinates: unknown }).coordinates)),
-      id: String(f.properties?.source === 'grb' ? f.properties.source_ref : f.properties?.source_id)
-    }))
-    .toSorted((a, b) => a.id.localeCompare(b.id))
-  const { bounds: _bounds, ...stats } = response.stats
-  return { candidates, stats }
-}
-
-/** The contract response has the candidates and stats of the pre-contract snapshot, coordinates within 2e-6°. */
-function expectSameCandidates(response: DifferenceResponse, file: string, source: CandidateSource) {
-  const legacy = legacyCandidates(file, source)
-  const current = contractCandidates(response)
-  expect(current.stats).toEqual(legacy.stats)
-  expect(current.candidates.map((c) => c.id)).toEqual(legacy.candidates.map((c) => c.id))
-  current.candidates.forEach((candidate, i) => {
-    const expected = legacy.candidates[i]?.coordinates ?? []
-    expect(candidate.coordinates).toHaveLength(expected.length)
-    candidate.coordinates.forEach((value, j) => {
-      expect(Math.abs(value - (expected[j] ?? NaN))).toBeLessThan(2e-6)
-    })
-  })
-}
-
 /** The JOSM export of a response, coordinates rounded to 6 decimals (about 10 cm) against reprojection noise. */
 function exportXml(response: DifferenceResponse): string {
   const osm = geojsonToOsm({
@@ -124,7 +66,7 @@ describe.skipIf(!PORT)('API against the fixture database', () => {
   let closeDb: () => Promise<void>
 
   const post = async (body: Record<string, unknown>): Promise<DifferenceResponse> => {
-    const event = createEvent({ body: { contract: CANDIDATES_CONTRACT, ...body } })
+    const event = createEvent({ body })
     const result = (await difference(event)) as DifferenceResponse
     if (event.sentError) throw event.sentError
     return result

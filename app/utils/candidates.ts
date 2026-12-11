@@ -8,12 +8,6 @@ import { urbisTags } from '~/utils/candidatesUrbis'
 // 004_candidates.sql), the Martin "candidates" tile sources and the difference API. The app reads every
 // Source through these properties only.
 
-/**
- * Version of the contract, sent by the app with every difference request. The API refuses other values, so a page
- * loaded before a contract change asks to be reloaded instead of exporting properties it doesn't know.
- */
-export const CANDIDATES_CONTRACT = 1
-
 export const CANDIDATE_SOURCES = ['grb', 'knw', 'picc', 'urbis'] as const
 export type CandidateSource = (typeof CANDIDATE_SOURCES)[number]
 

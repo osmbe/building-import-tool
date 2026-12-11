@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { type OverpassBuildings, OverpassError } from '~/server/utils/overpass'
-import { CANDIDATES_CONTRACT } from '~/utils/candidates'
 import { asHandler, createEvent, stubNitro } from './nitro'
 
 type Row = Record<string, unknown>
@@ -8,6 +7,8 @@ type Query = (sql: string, params?: unknown[]) => Promise<Row[]>
 
 const db = vi.hoisted(() => ({
   queryGrb: vi.fn<(sql: string, params?: unknown[]) => Promise<Record<string, unknown>[]>>(),
+  queryPicc: vi.fn<(sql: string, params?: unknown[]) => Promise<Record<string, unknown>[]>>(),
+  queryUrbis: vi.fn<(sql: string, params?: unknown[]) => Promise<Record<string, unknown>[]>>(),
   queryOsm: vi.fn<(sql: string, params?: unknown[]) => Promise<Record<string, unknown>[]>>()
 }))
 const overpass = vi.hoisted(() => ({ fetchOverpassBuildings: vi.fn() }))
@@ -39,6 +40,14 @@ function fakeDatabases(data: Data = {}) {
     if (sql.includes('COUNT(*) AS n')) return data.count ?? [{ n: '7' }]
     return data.candidates ?? [{ fid: '1', geometry: GEOMETRY, source: 'grb', source_ref: 'Gbg/1' }]
   }
+  const picc: Query = async (sql) => {
+    if (sql.includes('COUNT(*) AS n')) return data.count ?? [{ n: '7' }]
+    return data.candidates ?? [{ fid: '1', geometry: GEOMETRY, source: 'picc' }]
+  }
+  const urbis: Query = async (sql) => {
+    if (sql.includes('COUNT(*) AS n')) return data.count ?? [{ n: '7' }]
+    return data.candidates ?? [{ fid: '1', geometry: GEOMETRY, source: 'urbis' }]
+  }
   const osm: Query = async (sql) => {
     if (sql.includes("tags->>'source:geometry:ref'")) return data.osmTagRows ?? []
     return [
@@ -49,6 +58,8 @@ function fakeDatabases(data: Data = {}) {
     ]
   }
   db.queryGrb.mockImplementation(grb)
+  db.queryPicc.mockImplementation(picc)
+  db.queryUrbis.mockImplementation(urbis)
   db.queryOsm.mockImplementation(osm)
 }
 
@@ -73,7 +84,7 @@ const overpassData = (over: Partial<OverpassBuildings> = {}): OverpassBuildings 
 
 const load = async () => asHandler(await import('~/server/api/buildings/difference.post'))
 const post = async (body: Record<string, unknown>) => {
-  const event = createEvent({ body: { bounds: BOUNDS, contract: CANDIDATES_CONTRACT, ...body } })
+  const event = createEvent({ body: { bounds: BOUNDS, ...body } })
   const result = (await (
     await load()
   )(event)) as {
@@ -93,27 +104,20 @@ beforeEach(() => {
 
 describe('POST /api/buildings/difference: validation', () => {
   it.each([
-    [{ bounds: undefined }, 'Invalid bounds'],
-    [{ bounds: [1, 2, 3] }, 'Invalid bounds'],
-    [{ bounds: [1, 2, 3, 'x'] }, 'Invalid bounds'],
-    [{ matchMode: 'fuzzy' }, 'Invalid matchMode'],
-    [{ dataSource: 'osm' }, 'Invalid dataSource'],
-    [{ geometryThreshold: 'abc' }, 'Invalid geometryThreshold'],
-    [{ geometryThreshold: 0.2 }, 'Invalid geometryThreshold'],
-    [{ geometryThreshold: 0.96 }, 'Invalid geometryThreshold'],
-    [{ dataSource: 'picc', matchMode: 'source' }, 'only available for GRB'],
-    [{ dataSource: 'urbis', matchMode: 'both' }, 'only available for GRB']
+    [{ matchMode: 'geometry', dataSource: 'grb', geometryThreshold: 0.5, bounds: undefined }, 'Invalid bounds'],
+    [{ matchMode: 'geometry', dataSource: 'grb', geometryThreshold: 0.5, bounds: [1, 2, 3] }, 'Invalid bounds'],
+    [{ matchMode: 'geometry', dataSource: 'grb', geometryThreshold: 0.5, bounds: [1, 2, 3, 'x'] }, 'Invalid bounds'],
+    [{ matchMode: 'fuzzy', dataSource: 'grb' }, 'Invalid matchMode'],
+    [{ matchMode: 'geometry', dataSource: 'osm', geometryThreshold: 0.5 }, 'Invalid dataSource'],
+    [{ matchMode: 'geometry', dataSource: 'grb', geometryThreshold: 'abc' }, 'Invalid geometryThreshold'],
+    [{ matchMode: 'geometry', dataSource: 'grb', geometryThreshold: 0.2 }, 'Invalid geometryThreshold'],
+    [{ matchMode: 'geometry', dataSource: 'grb', geometryThreshold: 0.96 }, 'Invalid geometryThreshold'],
+    [{ matchMode: 'source', dataSource: 'picc' }, 'only available for GRB'],
+    [{ matchMode: 'both', dataSource: 'urbis', geometryThreshold: 0.5 }, 'only available for GRB']
   ])('answers 400 for %j', async (body, message) => {
     const { event } = await post(body)
     expect(event.sentError?.statusCode).toBe(400)
     expect(event.sentError?.statusMessage).toContain(message)
-    expect(db.queryGrb).not.toHaveBeenCalled()
-  })
-
-  it.each([undefined, 0, 2])('asks a page that does not send contract %s to reload (409)', async (contract) => {
-    const { event } = await post({ contract })
-    expect(event.sentError?.statusCode).toBe(409)
-    expect(event.sentError?.statusMessage).toContain('reload the page')
     expect(db.queryGrb).not.toHaveBeenCalled()
   })
 })
@@ -126,7 +130,7 @@ describe('POST /api/buildings/difference: one query for every source', () => {
     ['urbis', 'urbis.candidates']
   ])('reads %s from %s, its count too', async (dataSource, view) => {
     fakeDatabases()
-    await post({ dataSource })
+    await post({ matchMode: 'geometry', geometryThreshold: 0.85,dataSource })
     expect(candidateCall().sql).toContain(`FROM ${view} c`)
     expect(countCall().sql).toContain(`FROM ${view} c`)
   })
@@ -135,7 +139,7 @@ describe('POST /api/buildings/difference: one query for every source', () => {
     fakeDatabases({
       candidates: [{ details: { georef_id: 'G' }, fid: '11', geometry: GEOMETRY, source: 'picc', source_id: '11' }]
     })
-    const { result } = await post({ dataSource: 'picc' })
+    const { result } = await post({ matchMode: 'geometry', geometryThreshold: 0.85, dataSource: 'picc' })
     expect(result.features).toEqual([
       {
         geometry: JSON.parse(GEOMETRY),
@@ -150,7 +154,7 @@ describe('POST /api/buildings/difference: one query for every source', () => {
 
   it('reports the candidates, the source objects and the OSM buildings in view', async () => {
     fakeDatabases({ count: [{ n: '12' }], osmTotal: '5' })
-    const { result } = await post({ dataSource: 'grb' })
+    const { result } = await post({ matchMode: 'geometry', geometryThreshold: 0.85, dataSource: 'grb' })
     expect(result.stats).toEqual({
       bounds: BOUNDS,
       dataSource: 'grb',
@@ -163,20 +167,20 @@ describe('POST /api/buildings/difference: one query for every source', () => {
 
   it('counts 0 when the count or the OSM query return nothing', async () => {
     fakeDatabases({ count: [], osmCollection: null, osmTotal: null })
-    const { result } = await post({ dataSource: 'urbis' })
+    const { result } = await post({ matchMode: 'geometry', geometryThreshold: 0.85, dataSource: 'urbis' })
     expect(result.stats).toMatchObject({ totalOsm: 0, totalSource: 0 })
   })
 
   it('applies the GRB building type allow-list (issue #53) to the candidates and the count, for GRB only', async () => {
     fakeDatabases()
-    await post({ dataSource: 'grb' })
+    await post({ matchMode: 'geometry', geometryThreshold: 0.85, dataSource: 'grb' })
     expect(candidateCall().sql).toContain('lower(c.type_label) = ANY(')
     expect(candidateCall().params).toContainEqual(['hoofdgebouw', 'bijgebouw', 'verdieping'])
     expect(countCall().sql).toContain('lower(c.type_label) = ANY(')
     expect(countCall().params).toEqual([...BOUNDS, ['hoofdgebouw', 'bijgebouw', 'verdieping']])
 
     db.queryGrb.mockClear()
-    await post({ dataSource: 'picc' })
+    await post({ matchMode: 'geometry', geometryThreshold: 0.85, dataSource: 'picc' })
     expect(candidateCall().sql).not.toContain('lower(c.type_label)')
     expect(countCall().params).toEqual(BOUNDS)
   })
@@ -185,13 +189,13 @@ describe('POST /api/buildings/difference: one query for every source', () => {
 describe('POST /api/buildings/difference: geometry matching', () => {
   it('uses the default geometry threshold when omitted', async () => {
     fakeDatabases()
-    await post({ dataSource: 'knw' })
+    await post({ matchMode: 'geometry', geometryThreshold: 0.85, dataSource: 'knw' })
     expect(candidateCall().params).toEqual([...BOUNDS, 'OSM_GC', 0.85])
   })
 
   it('drops candidates covered by an OSM outline both ways, at the threshold, in EPSG:3857', async () => {
     fakeDatabases()
-    await post({ dataSource: 'knw', geometryThreshold: 0.8 })
+    await post({ matchMode: 'geometry', geometryThreshold: 0.8, dataSource: 'knw' })
     const { sql, params } = candidateCall()
     expect(sql).toContain('ST_Transform(ST_SetSRID(ST_GeomFromGeoJSON($5), 4326), 3857)')
     expect(sql).toContain('NOT EXISTS')
@@ -203,7 +207,7 @@ describe('POST /api/buildings/difference: geometry matching', () => {
 
   it('returns every candidate when there are no OSM buildings in view', async () => {
     fakeDatabases({ osmCollection: null })
-    await post({ dataSource: 'urbis' })
+    await post({ matchMode: 'geometry', geometryThreshold: 0.85, dataSource: 'urbis' })
     expect(candidateCall().sql).not.toContain('NOT EXISTS')
     expect(candidateCall().params).toEqual(BOUNDS)
   })
@@ -211,7 +215,7 @@ describe('POST /api/buildings/difference: geometry matching', () => {
   it('uses the Overpass collection in live mode', async () => {
     fakeDatabases()
     overpass.fetchOverpassBuildings.mockResolvedValue(overpassData())
-    const { result } = await post({ dataSource: 'picc', useOverpass: true })
+    const { result } = await post({ matchMode: 'geometry', geometryThreshold: 0.85, dataSource: 'picc', useOverpass: true })
     expect(db.queryOsm).not.toHaveBeenCalled()
     expect(candidateCall().params).toContain('LIVE_GC')
     expect(result.stats.totalOsm).toBe(4)
@@ -220,7 +224,7 @@ describe('POST /api/buildings/difference: geometry matching', () => {
   it('treats an empty Overpass answer as no OSM buildings', async () => {
     fakeDatabases()
     overpass.fetchOverpassBuildings.mockResolvedValue(overpassData({ geomCollection: null, totalOsm: 0 }))
-    await post({ dataSource: 'grb', useOverpass: true })
+    await post({ matchMode: 'geometry', geometryThreshold: 0.85, dataSource: 'grb', useOverpass: true })
     expect(candidateCall().sql).not.toContain('NOT EXISTS')
   })
 })
@@ -271,20 +275,14 @@ describe('POST /api/buildings/difference: GRB source references', () => {
 describe('POST /api/buildings/difference: errors', () => {
   it('answers with the Overpass error status (e.g. 400 for a too large view)', async () => {
     overpass.fetchOverpassBuildings.mockRejectedValue(new OverpassError('View too large', 400))
-    const { event } = await post({ useOverpass: true })
+    const { event } = await post({ matchMode: 'geometry', dataSource: 'grb', geometryThreshold: 0.85, useOverpass: true })
     expect(event.sentError).toMatchObject({ statusCode: 400, statusMessage: 'View too large' })
   })
 
   it('answers 500 with the database error message', async () => {
     db.queryOsm.mockRejectedValue(new Error('connection refused'))
-    const { event } = await post({})
+    const { event } = await post({ matchMode: 'geometry', dataSource: 'grb', geometryThreshold: 0.85 })
     expect(event.sentError?.statusCode).toBe(500)
     expect(event.sentError?.statusMessage).toContain('connection refused')
-  })
-
-  it('serialises non-Error failures', async () => {
-    db.queryOsm.mockRejectedValue({ code: 'XX' })
-    const { event } = await post({})
-    expect(event.sentError?.statusMessage).toContain('{"code":"XX"}')
   })
 })

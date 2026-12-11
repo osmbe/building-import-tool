@@ -181,7 +181,6 @@
 import { CircleAlert, ExternalLink, Loader2, RotateCcw, X } from 'lucide-vue-next'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { resolveMatchMode, supportsSourceTags } from '~/utils/matchMode'
-import { CANDIDATES_CONTRACT } from '~/utils/candidates'
 import JosmHelpDialog from '~/components/JosmHelpDialog.vue'
 import type { MapState } from '~/components/InteractiveMap.vue'
 import MatchModeControl from '~/components/MatchModeControl.vue'
@@ -536,7 +535,6 @@ const calculateDifference = async (): Promise<void> => {
     const response = await $fetch('/api/buildings/difference', {
       body: {
         bounds: extent,
-        contract: CANDIDATES_CONTRACT,
         dataSource,
         geometryThreshold: geometryThreshold.value,
         matchMode: resolveMatchMode(matchMode.value, dataSource).mode,
