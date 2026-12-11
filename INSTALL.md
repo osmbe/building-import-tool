@@ -79,7 +79,7 @@ Update the following variables:
 | `POSTGRES_USER` | Database username | `be2osm` |
 | `POSTGRES_PASSWORD` | Database password | `secure-password-here` |
 | `POSTGRES_DB` | Database name | `be2osm` |
-| `DOMAIN` | Your domain name | `buildings.osm.be` |
+| `BASE_URL` | Your domain name | `new.buildings.osm.be` |
 | `JWT_SECRET` | Random 32+ character string | `your-random-secret-here` |
 | `OSM_CLIENT_ID` | From OSM OAuth registration | `your-client-id` |
 | `OSM_CLIENT_SECRET` | From OSM OAuth registration | `your-client-secret` |
