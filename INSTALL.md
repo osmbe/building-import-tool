@@ -175,7 +175,7 @@ The production domain is `buildings.osm.be`. When moving it from the old tool to
    tool, and change the `buildings.osm.be` host to forward to this stack.
 3. Register `https://buildings.osm.be/api/auth/osm-callback` as a redirect URI of the OSM OAuth2
    application (https://www.openstreetmap.org/oauth2/applications).
-4. Set `DOMAIN=buildings.osm.be` and `OSM_REDIRECT_URI=https://buildings.osm.be/api/auth/osm-callback`
+4. Set `BASE_URL=https://new.buildings.osm.be` and `OSM_REDIRECT_URI=https://buildings.osm.be/api/auth/osm-callback`
    in the server `.env` and the GitHub secret `OSM_REDIRECT_URI` (it is baked in at build time), then redeploy.
 
 ## Troubleshooting
