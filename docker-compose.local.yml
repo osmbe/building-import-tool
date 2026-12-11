@@ -188,7 +188,7 @@ services:
       - be2osm
 
   caddy:
-    image: caddy:2-alpine
+    image: dhi.io/caddy:2
     container_name: be2osm-caddy
     volumes:
       - ./config/caddy/Caddyfile:/etc/caddy/Caddyfile:ro,z
