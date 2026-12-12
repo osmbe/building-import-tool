@@ -52,6 +52,11 @@ export const runtimeConfig = {
 /** Stub the Nitro globals. Call in beforeEach: `unstubGlobals` restores them after every test. */
 export function stubNitro(config: unknown = runtimeConfig) {
   vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
+  vi.stubGlobal(
+    'readValidatedBody',
+    async (event: FakeEvent, parser: (body: unknown) => { success: boolean; data?: any; error?: any }) =>
+      parser(event.body)
+  )
   vi.stubGlobal('readBody', async (event: FakeEvent) => event.body)
   vi.stubGlobal('getQuery', (event: FakeEvent) => event.query)
   vi.stubGlobal('getCookie', (event: FakeEvent, name: string) => event.cookies[name])
