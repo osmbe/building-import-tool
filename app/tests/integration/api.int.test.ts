@@ -89,7 +89,12 @@ describe.skipIf(!PORT)('API against the fixture database', () => {
 
   describe('GRB', () => {
     it('geometry mode: hides polygons matched by an OSM outline, keeps GBA polygons sharing a GBG OIDN', async () => {
-      const response = await post({ bounds: AREAS.grb, dataSource: 'grb', matchMode: 'geometry' })
+      const response = await post({
+        bounds: AREAS.grb,
+        dataSource: 'grb',
+        geometryThreshold: 0.85,
+        matchMode: 'geometry'
+      })
       // Gbg/1001 is matched by OSM 101; Gbg/1003 (virtual facades) and Gba/2001 (trap) are not building types
       expect(refs(response)).toEqual(['Gba/1001', 'Gbg/1002'])
       expect(response.stats).toMatchObject({ totalOsm: 3, totalSource: 3 })
@@ -104,7 +109,7 @@ describe.skipIf(!PORT)('API against the fixture database', () => {
     })
 
     it('both mode: a candidate must be unmatched by geometry and by source reference', async () => {
-      const response = await post({ bounds: AREAS.grb, dataSource: 'grb', matchMode: 'both' })
+      const response = await post({ bounds: AREAS.grb, dataSource: 'grb', geometryThreshold: 0.85, matchMode: 'both' })
       expect(refs(response)).toEqual([])
     })
 
@@ -125,7 +130,12 @@ describe.skipIf(!PORT)('API against the fixture database', () => {
     })
 
     it('exports the GBA candidate with its own entity in the JOSM XML', async () => {
-      const response = await post({ bounds: AREAS.grb, dataSource: 'grb', matchMode: 'geometry' })
+      const response = await post({
+        bounds: AREAS.grb,
+        dataSource: 'grb',
+        geometryThreshold: 0.85,
+        matchMode: 'geometry'
+      })
       const osm = exportXml(response)
       expect(osm).toContain('<tag k="source:geometry:ref" v="Gba/1001"/>')
       expect(osm).toContain('<tag k="source:geometry:ref" v="Gbg/1002"/>')
@@ -134,20 +144,35 @@ describe.skipIf(!PORT)('API against the fixture database', () => {
   })
 
   it('KNW geometry mode returns the kunstwerk with its type', async () => {
-    const response = await post({ bounds: AREAS.grb, dataSource: 'knw', matchMode: 'geometry' })
+    const response = await post({
+      bounds: AREAS.grb,
+      dataSource: 'knw',
+      geometryThreshold: 0.85,
+      matchMode: 'geometry'
+    })
     expect(response.features.map((f) => f.properties?.source_ref)).toEqual(['Knw/7001'])
     await expect(normalise(response)).toMatchFileSnapshot('__snapshots__/difference-knw-geometry.json')
   })
 
   it('PICC geometry mode hides the building matched by OSM', async () => {
-    const response = await post({ bounds: AREAS.picc, dataSource: 'picc', matchMode: 'geometry' })
+    const response = await post({
+      bounds: AREAS.picc,
+      dataSource: 'picc',
+      geometryThreshold: 0.85,
+      matchMode: 'geometry'
+    })
     expect(response.features.map((f) => f.properties?.source_id)).toEqual(['11'])
     expect(response.features[0]?.properties).toMatchObject({ address_count: 1, addresses: 'Rue de Fer 5' })
     await expect(normalise(response)).toMatchFileSnapshot('__snapshots__/difference-picc-geometry.json')
   })
 
   it('UrbIS geometry mode hides the building matched by OSM', async () => {
-    const response = await post({ bounds: AREAS.urbis, dataSource: 'urbis', matchMode: 'geometry' })
+    const response = await post({
+      bounds: AREAS.urbis,
+      dataSource: 'urbis',
+      geometryThreshold: 0.85,
+      matchMode: 'geometry'
+    })
     expect(response.features.map((f) => f.properties?.source_id)).toEqual(['21'])
     expect(response.features[0]?.properties).toMatchObject({ address_count: 2 })
     await expect(normalise(response)).toMatchFileSnapshot('__snapshots__/difference-urbis-geometry.json')
@@ -158,7 +183,7 @@ describe.skipIf(!PORT)('API against the fixture database', () => {
     ['picc', AREAS.picc],
     ['urbis', AREAS.urbis]
   ])('exports the %s candidates in the JOSM XML', async (dataSource, bounds) => {
-    const response = await post({ bounds, dataSource, matchMode: 'geometry' })
+    const response = await post({ bounds, dataSource, geometryThreshold: 0.85, matchMode: 'geometry' })
     await expect(exportXml(response)).toMatchFileSnapshot(`__snapshots__/export-${dataSource}-geometry.osm`)
   })
 
