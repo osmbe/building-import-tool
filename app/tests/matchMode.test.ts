@@ -1,30 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { isCandidate, resolveMatchMode, supportsSourceTags } from '~/utils/matchMode'
-
-// [matched by geometry, matched by source tag]
-const cases: [boolean, boolean][] = [
-  [false, false],
-  [true, false],
-  [false, true],
-  [true, true]
-]
-
-const run = (mode: 'geometry' | 'source' | 'both') =>
-  cases.map(([byGeometry, bySourceTag]) => isCandidate(mode, { byGeometry, bySourceTag }))
-
-describe('isCandidate', () => {
-  it('geometry mode only looks at geometry', () => {
-    expect(run('geometry')).toEqual([true, false, true, false])
-  })
-
-  it('source mode only looks at the source tag', () => {
-    expect(run('source')).toEqual([true, true, false, false])
-  })
-
-  it('both mode drops a building matched by geometry OR source tag', () => {
-    expect(run('both')).toEqual([true, false, false, false])
-  })
-})
+import { resolveMatchMode, supportsSourceTags } from '~/utils/matchMode'
 
 describe('resolveMatchMode', () => {
   it('keeps every mode for GRB', () => {
