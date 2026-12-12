@@ -11,9 +11,6 @@ import { urbisTags } from '~/utils/candidatesUrbis'
 export const CANDIDATE_SOURCES = ['grb', 'knw', 'picc', 'urbis'] as const
 export type CandidateSource = (typeof CANDIDATE_SOURCES)[number]
 
-export const isCandidateSource = (value: unknown): value is CandidateSource =>
-  typeof value === 'string' && (CANDIDATE_SOURCES as readonly string[]).includes(value)
-
 /** Properties of a candidate (tiles leave out `details`). Text columns may be null; ids arrive as text. */
 export interface CandidateProperties {
   fid: number | string

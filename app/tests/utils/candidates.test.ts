@@ -5,8 +5,7 @@ import {
   type CandidateProperties,
   candidateDetail,
   candidateDisplayId,
-  candidateToOsmFeature,
-  isCandidateSource
+  candidateToOsmFeature
 } from '~/utils/candidates'
 
 const candidate = (props: Partial<CandidateProperties>): CandidateProperties => ({
@@ -59,12 +58,6 @@ describe('the candidates contract', () => {
   it('lists the columns of the views (tests/db/cases/16-candidates-contract.sh checks the database side)', () => {
     expect(CANDIDATE_COLUMNS[0]).toBe('fid')
     expect(CANDIDATE_COLUMNS).toHaveLength(20)
-  })
-
-  it('recognises the sources', () => {
-    expect(isCandidateSource('picc')).toBe(true)
-    expect(isCandidateSource('osm')).toBe(false)
-    expect(isCandidateSource(undefined)).toBe(false)
   })
 
   it('reads an extra from details (API) or from the feature itself (tiles)', () => {

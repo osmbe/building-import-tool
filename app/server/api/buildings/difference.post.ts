@@ -1,7 +1,8 @@
 import { queryGrb, queryOsm } from '~/server/utils/db'
-import { CANDIDATE_COLUMNS, CANDIDATE_VIEWS, isCandidateSource } from '~/utils/candidates'
+import { CANDIDATE_COLUMNS, CANDIDATE_SOURCES, CANDIDATE_VIEWS } from '~/utils/candidates'
 import { type OsmSourceOidnInput, collectOsmSourceRefs } from '~/utils/osmSourceOidn'
 import { type OverpassBuildings, OverpassError, fetchOverpassBuildings } from '~/server/utils/overpass'
+import { z } from 'zod'
 
 export type DifferenceResponse = GeoJSON.FeatureCollection & {
   stats: {
@@ -15,6 +16,23 @@ export type DifferenceResponse = GeoJSON.FeatureCollection & {
   }
 }
 
+const requestSchema = z
+  .object({
+    bounds: z.array(z.number()).length(4),
+    dataSource: z.enum(CANDIDATE_SOURCES),
+    geometryThreshold: z.number().min(0.3).max(0.95).optional(),
+    matchMode: z.enum(['geometry', 'source', 'both']),
+    useOverpass: z.boolean().optional().default(false)
+  })
+  .superRefine(({ dataSource, matchMode }, ctx) => {
+    if (dataSource !== 'grb' && matchMode !== 'geometry')
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Invalid input: only available for GRB',
+        path: ['matchMode']
+      })
+  })
+
 // Match modes:
 // - geometry: a candidate is matched by an OSM building that covers at least geometryThreshold of the candidate
 //   And of which the candidate covers at least as much (both directions, in EPSG:3857);
@@ -22,68 +40,24 @@ export type DifferenceResponse = GeoJSON.FeatureCollection & {
 // - both: a candidate must be unmatched in both ways.
 export default defineEventHandler(async (event): Promise<DifferenceResponse | undefined> => {
   try {
-    const body = await readBody(event)
-    const { bounds, matchMode, dataSource, geometryThreshold, useOverpass = false } = body
+    const result = await readValidatedBody(event, (body) => requestSchema.safeParse(body))
 
-    if (!Array.isArray(bounds) || bounds.length !== 4 || !bounds.every((v) => Number.isFinite(Number(v)))) {
-      sendError(
-        event,
-        createError({ statusCode: 400, statusMessage: 'Invalid bounds. Expected [minX, minY, maxX, maxY]' })
-      )
-      return
-    }
-
-    if (matchMode !== 'geometry' && matchMode !== 'source' && matchMode !== 'both') {
+    if (!result.success) {
       sendError(
         event,
         createError({
-          statusCode: 400,
-          statusMessage: 'Invalid matchMode. Expected "geometry", "source", or "both"'
+          statusCode: 422,
+          statusMessage: `Invalid request:\r\n${result.error.issues.map((issue) => `- ${issue.path.join('.')}: ${issue.message}`).join('\r\n')}`
         })
       )
       return
     }
 
-    if (!isCandidateSource(dataSource)) {
-      sendError(
-        event,
-        createError({
-          statusCode: 400,
-          statusMessage: 'Invalid dataSource. Expected "grb", "knw", "picc", or "urbis"'
-        })
-      )
-      return
-    }
+    // User object is validated and typed!
+    const { bounds, matchMode, dataSource, geometryThreshold, useOverpass } = result.data
 
-    const threshold = Number(geometryThreshold)
-    if (matchMode !== 'source' && (Number.isNaN(threshold) || threshold < 0.3 || threshold > 0.95)) {
-      sendError(
-        event,
-        createError({
-          statusCode: 400,
-          statusMessage: 'Invalid geometryThreshold. Expected a number between 0.3 and 0.95'
-        })
-      )
-      return
-    }
+    const [minX, minY, maxX, maxY] = bounds as [number, number, number, number]
 
-    // Only GRB objects are referenced from OSM (source:geometry:ref)
-    if ((matchMode === 'source' || matchMode === 'both') && dataSource !== 'grb') {
-      sendError(
-        event,
-        createError({
-          statusCode: 400,
-          statusMessage: 'Source tag matching is only available for GRB data. Use geometry mode for KNW/PICC/UrbIS.'
-        })
-      )
-      return
-    }
-
-    const [minX, minY, maxX, maxY] = (bounds as unknown[]).map(Number) as [number, number, number, number]
-    const useGeometry = matchMode !== 'source'
-    const useRefs = matchMode !== 'geometry'
-
-    // Issue #9: OSM buildings live from Overpass instead of the Postgres mirror (opt-in)
     const overpass: OverpassBuildings | null = useOverpass
       ? await fetchOverpassBuildings([minX, minY, maxX, maxY])
       : null
@@ -92,7 +66,8 @@ export default defineEventHandler(async (event): Promise<DifferenceResponse | un
     // (no FDW) and passed to the be2osm query as GeoJSON.
     let osmGeometries: string | null = null
     let totalOsm = 0
-    if (useGeometry)
+
+    if (matchMode !== 'source')
       if (overpass) {
         osmGeometries = overpass.geomCollection
         totalOsm = overpass.totalOsm
@@ -114,7 +89,8 @@ export default defineEventHandler(async (event): Promise<DifferenceResponse | un
     // The GRB references ("Gbg/123") of the OSM buildings in view. Parsing (";"-separated refs, leading zeros,
     // The older source:geometry:oidn + entity tags) is in collectOsmSourceRefs, unit-tested (issue #52).
     let sourceRefs: string[] = []
-    if (useRefs) {
+
+    if (matchMode !== 'geometry') {
       if (overpass) {
         sourceRefs = overpass.sourceRefs
       } else {
@@ -134,7 +110,7 @@ export default defineEventHandler(async (event): Promise<DifferenceResponse | un
         sourceRefs = collectOsmSourceRefs(osm as OsmSourceOidnInput[])
       }
       // Source mode reports the referenced objects as its OSM count
-      if (!useGeometry) totalOsm = sourceRefs.length
+      if (matchMode === 'source') totalOsm = sourceRefs.length
     }
 
     const params: unknown[] = [minX, minY, maxX, maxY]
@@ -153,14 +129,14 @@ export default defineEventHandler(async (event): Promise<DifferenceResponse | un
     const inView = `c.geom && ST_Transform(ST_MakeEnvelope($1, $2, $3, $4, 4326), 3857) AND ST_Intersects(c.geom, ST_Transform(ST_MakeEnvelope($1, $2, $3, $4, 4326), 3857))`
 
     const conditions = [inView, inScope]
-    if (useRefs)
+    if (matchMode !== 'geometry')
       // Candidates without a reference (NULL) are never matched by one
       conditions.push(`coalesce(c.source_ref <> ALL(${param(sourceRefs)}::text[]), TRUE)`)
 
     let osmCte = ''
-    if (useGeometry && osmGeometries) {
+    if (matchMode !== 'source' && osmGeometries) {
       osmCte = `WITH osm AS (SELECT (ST_Dump(ST_Transform(ST_SetSRID(ST_GeomFromGeoJSON(${param(osmGeometries)}), 4326), 3857))).geom AS geom)`
-      const t = param(threshold)
+      const t = param(geometryThreshold)
       conditions.push(`NOT EXISTS (
         SELECT 1 FROM osm o
         WHERE c.geom && o.geom
@@ -207,8 +183,8 @@ export default defineEventHandler(async (event): Promise<DifferenceResponse | un
       type: 'FeatureCollection'
     }
   } catch (error) {
-    console.error('Error in buildings/difference endpoint:', error)
-    console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace')
+    console.log('Error in buildings/difference endpoint:', error)
+    console.log('Error stack:', error instanceof Error ? error.stack : 'No stack trace')
     sendError(
       event,
       createError({

@@ -104,19 +104,47 @@ beforeEach(() => {
 
 describe('POST /api/buildings/difference: validation', () => {
   it.each([
-    [{ bounds: undefined, dataSource: 'grb', geometryThreshold: 0.5, matchMode: 'geometry' }, 'Invalid bounds'],
-    [{ bounds: [1, 2, 3], dataSource: 'grb', geometryThreshold: 0.5, matchMode: 'geometry' }, 'Invalid bounds'],
-    [{ bounds: [1, 2, 3, 'x'], dataSource: 'grb', geometryThreshold: 0.5, matchMode: 'geometry' }, 'Invalid bounds'],
-    [{ dataSource: 'grb', matchMode: 'fuzzy' }, 'Invalid matchMode'],
-    [{ dataSource: 'osm', geometryThreshold: 0.5, matchMode: 'geometry' }, 'Invalid dataSource'],
-    [{ dataSource: 'grb', geometryThreshold: 'abc', matchMode: 'geometry' }, 'Invalid geometryThreshold'],
-    [{ dataSource: 'grb', geometryThreshold: 0.2, matchMode: 'geometry' }, 'Invalid geometryThreshold'],
-    [{ dataSource: 'grb', geometryThreshold: 0.96, matchMode: 'geometry' }, 'Invalid geometryThreshold'],
-    [{ dataSource: 'picc', matchMode: 'source' }, 'only available for GRB'],
-    [{ dataSource: 'urbis', geometryThreshold: 0.5, matchMode: 'both' }, 'only available for GRB']
-  ])('answers 400 for %j', async (body, message) => {
+    [
+      { bounds: undefined, dataSource: 'grb', geometryThreshold: 0.5, matchMode: 'geometry' },
+      'bounds: Invalid input: expected array, received undefined'
+    ],
+    [
+      { bounds: [1, 2, 3], dataSource: 'grb', geometryThreshold: 0.5, matchMode: 'geometry' },
+      'bounds: Too small: expected array to have exactly 4 items'
+    ],
+    [
+      { bounds: [1, 2, 3, 'x'], dataSource: 'grb', geometryThreshold: 0.5, matchMode: 'geometry' },
+      'bounds.3: Invalid input: expected number, received string'
+    ],
+    [
+      { dataSource: 'grb', matchMode: 'fuzzy' },
+      'matchMode: Invalid option: expected one of "geometry"|"source"|"both"'
+    ],
+    [
+      { dataSource: 'osm', geometryThreshold: 0.5, matchMode: 'geometry' },
+      'dataSource: Invalid option: expected one of "grb"|"knw"|"picc"|"urbis"'
+    ],
+    [
+      { dataSource: 'grb', geometryThreshold: 'abc', matchMode: 'geometry' },
+      'geometryThreshold: Invalid input: expected number, received string'
+    ],
+    [
+      { dataSource: 'grb', geometryThreshold: 0.2, matchMode: 'geometry' },
+      'geometryThreshold: Too small: expected number to be >=0.3'
+    ],
+    [
+      { dataSource: 'grb', geometryThreshold: 0.96, matchMode: 'geometry' },
+      'geometryThreshold: Too big: expected number to be <=0.95'
+    ],
+    [{ dataSource: 'picc', matchMode: 'source' }, 'matchMode: Invalid input: only available for GRB'],
+    [
+      { dataSource: 'urbis', geometryThreshold: 0.5, matchMode: 'both' },
+      'matchMode: Invalid input: only available for GRB'
+    ]
+  ])('answers 422 for %j', async (body, message) => {
     const { event } = await post(body)
-    expect(event.sentError?.statusCode).toBe(400)
+    expect(event.sentError?.statusCode).toBe(422)
+    expect(event.sentError?.statusMessage).toContain('Invalid request')
     expect(event.sentError?.statusMessage).toContain(message)
     expect(db.queryGrb).not.toHaveBeenCalled()
   })
@@ -291,7 +319,7 @@ describe('POST /api/buildings/difference: errors', () => {
 
   it('answers 500 with the database error message', async () => {
     db.queryOsm.mockRejectedValue(new Error('connection refused'))
-    const { event } = await post({ dataSource: 'grb', geometryThreshold: 0.85, matchMode: 'geometry' })
+    const { event } = await post({ bounds: BOUNDS, dataSource: 'grb', geometryThreshold: 0.85, matchMode: 'geometry' })
     expect(event.sentError?.statusCode).toBe(500)
     expect(event.sentError?.statusMessage).toContain('connection refused')
   })
