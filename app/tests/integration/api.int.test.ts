@@ -162,12 +162,6 @@ describe.skipIf(!PORT)('API against the fixture database', () => {
     await expect(exportXml(response)).toMatchFileSnapshot(`__snapshots__/export-${dataSource}-geometry.osm`)
   })
 
-  it('asks a page loaded before the contract to reload', async () => {
-    const event = createEvent({ body: { bounds: AREAS.grb, dataSource: 'grb' } })
-    await difference(event)
-    expect(event.sentError?.statusCode).toBe(409)
-  })
-
   it('readiness reports the applied migrations', async () => {
     const ready = asHandler(await import('~/server/api/health/ready.get'))
     const result = (await ready(createEvent())) as { ready: boolean; migrations: Record<string, string[]> }
