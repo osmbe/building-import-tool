@@ -3,6 +3,7 @@ import { CANDIDATE_COLUMNS, CANDIDATE_SOURCES, CANDIDATE_VIEWS } from '~/utils/c
 import { type OsmSourceOidnInput, collectOsmSourceRefs } from '~/utils/osmSourceOidn'
 import { type OverpassBuildings, OverpassError, fetchOverpassBuildings } from '~/server/utils/overpass'
 import { z } from 'zod'
+import { GRB_BUILDING_TYPES } from '~/utils/candidatesGrb'
 
 export type DifferenceResponse = GeoJSON.FeatureCollection & {
   stats: {
@@ -134,30 +135,35 @@ export default defineEventHandler(async (event): Promise<DifferenceResponse | un
         break
     }
 
-    const params: unknown[] = [minX, minY, maxX, maxY]
-    const param = (value: unknown) => {
-      params.push(value)
-      return `$${params.length}`
+    const sqlParams: any[] = [minX, minY, maxX, maxY]
+    const addToSqlParams = (value: any) => {
+      sqlParams.push(value)
+      return `$${sqlParams.length}`
     }
+
+    const sqlInView = `c.geom && ST_Transform(ST_MakeEnvelope($1, $2, $3, $4, 4326), 3857) AND ST_Intersects(c.geom, ST_Transform(ST_MakeEnvelope($1, $2, $3, $4, 4326), 3857))`
+    let sqlInScope: string | null = null
+    let cte = ''
+
+    const conditions = [sqlInView]
+
     // Issue #53: GRB building pre-filtering on the type label (LBLTYPE). Only gbg-1/gbg-2 (hoofdgebouw,
     // Bijgebouw) and gba-1 (verdieping, exported with a fixme) are building candidates; unlabelled polygons stay.
-    const inScope =
-      dataSource === 'grb'
-        ? `(coalesce(lower(c.type_label), '') = '' OR lower(c.type_label) = ANY(${param(['hoofdgebouw', 'bijgebouw', 'verdieping'])}::text[]))`
-        : 'TRUE'
-    const countParams = [...params]
-    const view = CANDIDATE_VIEWS[dataSource]
-    const inView = `c.geom && ST_Transform(ST_MakeEnvelope($1, $2, $3, $4, 4326), 3857) AND ST_Intersects(c.geom, ST_Transform(ST_MakeEnvelope($1, $2, $3, $4, 4326), 3857))`
+    if (dataSource === 'grb') {
+      sqlInScope = `(coalesce(lower(c.type_label), '') = '' OR lower(c.type_label) = ANY(${addToSqlParams(GRB_BUILDING_TYPES)}::text[]))`
+      conditions.push(sqlInScope)
+    }
 
-    const conditions = [inView, inScope]
+    const countSqlParams = [...sqlParams]
+
+    // Candidates without a reference (NULL) are never matched by one
     if (matchMode !== 'geometry')
-      // Candidates without a reference (NULL) are never matched by one
-      conditions.push(`coalesce(c.source_ref <> ALL(${param(sourceRefs)}::text[]), TRUE)`)
+      conditions.push(`coalesce(c.source_ref <> ALL(${addToSqlParams(sourceRefs)}::text[]), TRUE)`)
 
-    let osmCte = ''
     if (matchMode !== 'source' && osmGeometries) {
-      osmCte = `WITH osm AS (SELECT (ST_Dump(ST_Transform(ST_SetSRID(ST_GeomFromGeoJSON(${param(osmGeometries)}), 4326), 3857))).geom AS geom)`
-      const t = param(geometryThreshold)
+      cte = `WITH osm AS (SELECT (ST_Dump(ST_Transform(ST_SetSRID(ST_GeomFromGeoJSON(${addToSqlParams(osmGeometries)}), 4326), 3857))).geom AS geom)`
+
+      const t = addToSqlParams(geometryThreshold)
       conditions.push(`NOT EXISTS (
         SELECT 1 FROM osm o
         WHERE c.geom && o.geom
@@ -167,21 +173,20 @@ export default defineEventHandler(async (event): Promise<DifferenceResponse | un
       )`)
     }
 
-    const rows = await queryGrb(
-      `
-      ${osmCte}
+    const query = `${cte}
       SELECT ST_AsGeoJSON(ST_Transform(c.geom, 4326)) AS geometry, ${CANDIDATE_COLUMNS.map((col) => `c.${col}`).join(', ')}
-      FROM ${view} c
-      WHERE ${conditions.join('\n        AND ')}
-      -- By entity, then by id in numeric order (ids are numbers without leading zeros): the export order
-      ORDER BY c.entity, length(c.source_id), c.source_id
-    `,
-      params
-    )
+      FROM ${CANDIDATE_VIEWS[dataSource]} c
+      WHERE ${conditions.join('\n AND ')}
+      ORDER BY c.entity, length(c.source_id), c.source_id`
+
+    const rows = await queryGrb(query, sqlParams)
 
     // Source objects in view, counted apart from the candidates so the matched/coverage stats stay right when
     // Every object is already in OSM (no candidate rows) and in source mode
-    const count = await queryGrb(`SELECT COUNT(*) AS n FROM ${view} c WHERE ${inView} AND ${inScope}`, countParams)
+    const count = await queryGrb(
+      `SELECT COUNT(*) AS n FROM ${CANDIDATE_VIEWS[dataSource]} c WHERE ${sqlInView}${sqlInScope === null ? '' : ` AND ${sqlInScope}`}`,
+      countSqlParams
+    )
 
     const features: GeoJSON.Feature[] = rows.map(
       ({ geometry, ...properties }: { geometry: string } & Record<string, unknown>) => ({

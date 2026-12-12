@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { type OverpassBuildings, OverpassError } from '~/server/utils/overpass'
 import { asHandler, createEvent, stubNitro } from './nitro'
+import { GRB_BUILDING_TYPES } from '~/utils/candidatesGrb'
 
 type Row = Record<string, unknown>
 type Query = (sql: string, params?: unknown[]) => Promise<Row[]>
@@ -203,9 +204,9 @@ describe('POST /api/buildings/difference: one query for every source', () => {
     fakeDatabases()
     await post({ dataSource: 'grb', geometryThreshold: 0.85, matchMode: 'geometry' })
     expect(candidateCall().sql).toContain('lower(c.type_label) = ANY(')
-    expect(candidateCall().params).toContainEqual(['hoofdgebouw', 'bijgebouw', 'verdieping'])
+    expect(candidateCall().params).toContainEqual(GRB_BUILDING_TYPES)
     expect(countCall().sql).toContain('lower(c.type_label) = ANY(')
-    expect(countCall().params).toEqual([...BOUNDS, ['hoofdgebouw', 'bijgebouw', 'verdieping']])
+    expect(countCall().params).toEqual([...BOUNDS, GRB_BUILDING_TYPES])
 
     db.queryGrb.mockClear()
     await post({ dataSource: 'picc', geometryThreshold: 0.85, matchMode: 'geometry' })

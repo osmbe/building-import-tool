@@ -4,6 +4,8 @@
 import type { CandidateProperties } from './candidates'
 import { addressTags, sourceGeometryTags } from './candidates'
 
+export const GRB_BUILDING_TYPES = ['afdak', 'bijgebouw', 'hoofdgebouw', 'verdieping']
+
 export function grbTags(props: CandidateProperties): Record<string, string> {
   const tags: Record<string, string> = {
     ...addressTags(props),
