@@ -71,12 +71,6 @@ const requestSchema = z
         message: 'Invalid input: geometryThreshold is required for geometry match mode',
         path: ['geometryThreshold']
       })
-    if (matchMode === 'source' && typeof geometryThreshold !== 'undefined')
-      ctx.addIssue({
-        code: 'custom',
-        message: 'Invalid input: geometryThreshold should not be provided for source match mode',
-        path: ['geometryThreshold']
-      })
   })
 
 // Match modes:
