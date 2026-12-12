@@ -58,12 +58,24 @@ const requestSchema = z
     matchMode: z.enum(['geometry', 'source', 'both']),
     useOverpass: z.boolean().optional().default(false)
   })
-  .superRefine(({ dataSource, matchMode }, ctx) => {
+  .superRefine(({ dataSource, geometryThreshold, matchMode }, ctx) => {
     if (dataSource !== 'grb' && matchMode !== 'geometry')
       ctx.addIssue({
         code: 'custom',
         message: 'Invalid input: only available for GRB',
         path: ['matchMode']
+      })
+    if ((matchMode === 'geometry' || matchMode === 'both') && typeof geometryThreshold === 'undefined')
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Invalid input: geometryThreshold is required for geometry match mode',
+        path: ['geometryThreshold']
+      })
+    if (matchMode === 'source' && typeof geometryThreshold !== 'undefined')
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Invalid input: geometryThreshold should not be provided for source match mode',
+        path: ['geometryThreshold']
       })
   })
 
