@@ -209,8 +209,8 @@ export default defineEventHandler(async (event): Promise<DifferenceResponse | un
       type: 'FeatureCollection'
     }
   } catch (error) {
-    console.log('Error in buildings/difference endpoint:', error)
-    console.log('Error stack:', error instanceof Error ? error.stack : 'No stack trace')
+    console.error('Error in buildings/difference endpoint:', error)
+    console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace')
     sendError(
       event,
       createError({
