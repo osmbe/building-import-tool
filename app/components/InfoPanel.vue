@@ -1,13 +1,31 @@
 <template>
   <div v-if="clickedFeatures.length > 0" class="absolute top-16 right-4 z-50 w-80">
     <div class="glass-panel rounded-lg overflow-hidden">
-      <template v-if="clickedFeatures.length > 0">
+      <!-- Header -->
+      <div
+        class="flex items-center justify-between px-2.5 py-2 cursor-pointer select-none"
+        :class="!collapsed ? 'border-b border-white/[0.05]' : ''"
+        @click="collapsed = !collapsed"
+      >
+        <div class="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground">Info</div>
+        <ChevronDown
+          class="h-3 w-3 text-muted-foreground transition-transform duration-200"
+          :class="collapsed ? '-rotate-90' : ''"
+        />
+      </div>
+
+      <!-- Collapsible body -->
+      <div v-show="!collapsed" class="p-2.5">
         <!-- Feature switcher pills (shown when multiple features) -->
-        <div v-if="clickedFeatures.length > 1" class="flex items-center gap-1.5 px-3 pt-3 pb-1">
-          <button
+        <ul
+          v-if="clickedFeatures.length > 1"
+          class="max-h-[15vh] overflow-y-auto border-b border-white/[0.05] pb-1.5 mb-1.5"
+        >
+          <li
             v-for="(feat, idx) in clickedFeatures"
             :key="idx"
-            class="feature-pill"
+            class="feature-pill w-full"
+            @click="activeFeatureIndex = idx"
             :class="{
               'feature-pill--grb': feat.source === 'grb-buildings',
               'feature-pill--knw': feat.source === 'knw-structures',
@@ -16,25 +34,19 @@
               'feature-pill--osm': feat.source === 'osm-buildings',
               'feature-pill--active': idx === activeFeatureIndex
             }"
-            @click="activeFeatureIndex = idx"
           >
             <span class="feature-pill__dot" />
             <span>{{ feat.source }}</span>
             <span class="opacity-50 font-mono">
-              {{ feat.source === 'osm-buildings' ? feat.properties.osm_id : candidateDisplayId(feat as any) }}
+              {{
+                feat.source === 'osm-buildings' ? feat.properties.osm_id : candidateDisplayId(feat.properties as any)
+              }}
             </span>
-          </button>
-          <!-- Close button -->
-          <button
-            class="ml-auto text-muted-foreground hover:text-foreground transition-colors shrink-0"
-            @click="closeTooltip"
-          >
-            <X class="h-3.5 w-3.5" />
-          </button>
-        </div>
+          </li>
+        </ul>
 
         <!-- Active feature content -->
-        <div class="p-4 max-h-[30vh] overflow-y-auto" :key="activeFeatureIndex">
+        <div :key="activeFeatureIndex">
           <UiInfoPanelGrbBuilding
             v-if="currentFeature?.source === 'grb-buildings'"
             :feature="currentFeature"
@@ -89,13 +101,13 @@
             </div>
           </div>
         </div>
-      </template>
 
-      <!-- Footer hints -->
-      <div v-if="clickedFeatures.length > 1" class="px-4 py-1.5 border-t border-white/[0.05]">
-        <p class="text-[9px] text-muted-foreground text-center tracking-wide">
-          {{ activeFeatureIndex + 1 }} / {{ clickedFeatures.length }} features
-        </p>
+        <!-- Footer hints -->
+        <div v-if="clickedFeatures.length > 1" class="pt-1.5 mt-1.5 border-t border-white/[0.05]">
+          <p class="text-[9px] text-muted-foreground text-center tracking-wide">
+            {{ activeFeatureIndex + 1 }} / {{ clickedFeatures.length }} features
+          </p>
+        </div>
       </div>
     </div>
   </div>
@@ -103,7 +115,7 @@
 
 <script setup lang="ts">
 import type { MapState } from '~/components/InteractiveMap.vue'
-import { Building2, X } from 'lucide-vue-next'
+import { Building2, ChevronDown, X } from 'lucide-vue-next'
 import UiInfoPanelOsmBuilding from '~/components/ui/info-panel/osm-building.vue'
 import UiInfoPanelKnwStructure from '~/components/ui/info-panel/knw-structure.vue'
 import UiInfoPanelPiccBuilding from '~/components/ui/info-panel/picc-building.vue'
@@ -113,6 +125,7 @@ import UiInfoPanelGrbBuilding from '~/components/ui/info-panel/grb-building.vue'
 const { mapState } = defineProps<{ mapState: MapState }>()
 
 const activeFeatureIndex = ref(0)
+const collapsed = ref(false)
 
 const { clickedFeatures } = mapState
 
