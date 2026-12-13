@@ -24,7 +24,7 @@ flowchart
 browser{Browser} --HTTPS--> server
 
 subgraph server[one server, docker compose]
-  Caddy --/tiles/{grb,osm,picc,urbis}/*--> martin@{ shape: st-rect, label: "4× Martin" }
+  Caddy --/tiles/{grb,osm,picc,urbis}/*--> martin@{ shape: st-rect, label: "2× Martin" }
   Caddy --/webhook/*--> webhook["Webhook (jobs)"]
   Caddy --everything else--> nuxt[Nuxt App]
 
