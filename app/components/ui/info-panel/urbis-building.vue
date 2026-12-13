@@ -14,66 +14,68 @@
     </button>
   </div>
 
-  <!-- Addresses -->
-  <div v-if="feature.properties.addresses" class="mb-3">
-    <div class="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">Addresses</div>
-    <div class="space-y-0.5 text-xs">
-      <div
-        v-for="(addr, idx) in parseSemicolonList(feature.properties.addresses)"
-        :key="idx"
-        class="text-foreground font-medium"
-      >
-        {{ addr }}
+  <div class="max-h-[10vh] overflow-y-auto">
+    <!-- Addresses -->
+    <div v-if="feature.properties.addresses" class="mb-3">
+      <div class="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">Addresses</div>
+      <div class="space-y-0.5 text-xs">
+        <div
+          v-for="(addr, idx) in parseSemicolonList(feature.properties.addresses)"
+          :key="idx"
+          class="text-foreground font-medium"
+        >
+          {{ addr }}
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- Location (when no detailed addresses) -->
-  <div
-    v-if="
-      !feature.properties.addresses &&
-      (feature.properties.street_names || feature.properties.postcodes || feature.properties.municipalities)
-    "
-    class="mb-3"
-  >
-    <div class="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">Location</div>
-    <div class="space-y-1 text-xs">
-      <div v-if="feature.properties.street_names" class="flex gap-3">
-        <span class="text-muted-foreground w-20 shrink-0">Street</span>
-        <span class="text-foreground font-medium">{{
-          parseSemicolonList(feature.properties.street_names).join(', ')
-        }}</span>
-      </div>
-      <div v-if="feature.properties.postcodes" class="flex gap-3">
-        <span class="text-muted-foreground w-20 shrink-0">Postcode</span>
-        <span class="text-foreground font-medium">{{
-          parseSemicolonList(feature.properties.postcodes).join(', ')
-        }}</span>
-      </div>
-      <div v-if="feature.properties.municipalities" class="flex gap-3">
-        <span class="text-muted-foreground w-20 shrink-0">Municipality</span>
-        <span class="text-foreground font-medium">{{
-          parseSemicolonList(feature.properties.municipalities).join(', ')
-        }}</span>
+    <!-- Location (when no detailed addresses) -->
+    <div
+      v-if="
+        !feature.properties.addresses &&
+        (feature.properties.street_names || feature.properties.postcodes || feature.properties.municipalities)
+      "
+      class="mb-3"
+    >
+      <div class="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">Location</div>
+      <div class="space-y-1 text-xs">
+        <div v-if="feature.properties.street_names" class="flex gap-3">
+          <span class="text-muted-foreground w-20 shrink-0">Street</span>
+          <span class="text-foreground font-medium">{{
+            parseSemicolonList(feature.properties.street_names).join(', ')
+          }}</span>
+        </div>
+        <div v-if="feature.properties.postcodes" class="flex gap-3">
+          <span class="text-muted-foreground w-20 shrink-0">Postcode</span>
+          <span class="text-foreground font-medium">{{
+            parseSemicolonList(feature.properties.postcodes).join(', ')
+          }}</span>
+        </div>
+        <div v-if="feature.properties.municipalities" class="flex gap-3">
+          <span class="text-muted-foreground w-20 shrink-0">Municipality</span>
+          <span class="text-foreground font-medium">{{
+            parseSemicolonList(feature.properties.municipalities).join(', ')
+          }}</span>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- Details -->
-  <div v-if="feature.properties.area_m2 || feature.properties.source_id">
-    <div class="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">Details</div>
-    <div class="space-y-1 text-xs">
-      <div v-if="feature.properties.area_m2" class="flex gap-3">
-        <span class="text-muted-foreground w-20 shrink-0">Area</span>
-        <span class="text-foreground font-medium font-mono">{{ formatArea(feature.properties.area_m2) }}</span>
-      </div>
-      <div v-if="feature.properties.source_id" class="flex gap-3">
-        <span class="text-muted-foreground w-20 shrink-0">INSPIRE</span>
-        <span class="text-foreground font-medium font-mono text-[10px]">{{ feature.properties.source_id }}</span>
-      </div>
-      <div v-if="feature.properties.parent_id" class="flex gap-3">
-        <span class="text-muted-foreground w-20 shrink-0">Block</span>
-        <span class="text-foreground font-medium font-mono">{{ feature.properties.parent_id }}</span>
+    <!-- Details -->
+    <div>
+      <div class="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">Properties</div>
+      <div class="space-y-1 text-xs">
+        <div v-if="feature.properties.area_m2" class="flex gap-3">
+          <span class="text-muted-foreground w-20 shrink-0">Area</span>
+          <span class="text-foreground font-medium font-mono">{{ formatArea(feature.properties.area_m2) }}</span>
+        </div>
+        <div v-if="feature.properties.source_id" class="flex gap-3">
+          <span class="text-muted-foreground w-20 shrink-0">INSPIRE</span>
+          <span class="text-foreground font-medium font-mono">{{ feature.properties.source_id }}</span>
+        </div>
+        <div v-if="feature.properties.parent_id" class="flex gap-3">
+          <span class="text-muted-foreground w-20 shrink-0">Block</span>
+          <span class="text-foreground font-medium font-mono">{{ feature.properties.parent_id }}</span>
+        </div>
       </div>
     </div>
   </div>

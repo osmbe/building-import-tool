@@ -7,7 +7,7 @@
         <Building2 class="h-2.5 w-2.5" />GRB
       </div>
       <h2 class="text-sm font-semibold text-foreground">
-        {{ formatGRBBuildingType(feature.properties.type_label || feature.properties.parent_type_label) }}
+        {{ feature.properties.type_label || feature.properties.parent_type_label }}
       </h2>
       <div v-if="feature.properties.parent_id" class="text-[10px] font-mono text-muted-foreground mt-0.5">
         Building ID: {{ feature.properties.parent_id }}
@@ -21,76 +21,78 @@
     </button>
   </div>
 
-  <!-- Addresses (grouped by base address) -->
-  <div v-if="feature.properties.addresses" class="mb-3">
-    <div class="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">Addresses</div>
-    <div class="space-y-1">
-      <div v-for="(group, idx) in groupAddresses(parsePostgresArray(feature.properties.addresses))" :key="idx">
-        <div class="text-xs text-foreground font-medium">{{ group.base }}</div>
-        <div v-if="group.boxes.length > 0" class="text-[10px] text-muted-foreground mt-0.5 pl-2">
-          bus {{ group.boxes.join(', ') }}
+  <div class="max-h-[10vh] overflow-y-auto">
+    <!-- Addresses (grouped by base address) -->
+    <div v-if="feature.properties.addresses" class="mb-3">
+      <div class="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">Addresses</div>
+      <div class="space-y-1">
+        <div v-for="(group, idx) in groupAddresses(parsePostgresArray(feature.properties.addresses))" :key="idx">
+          <div class="text-xs text-foreground font-medium">{{ group.base }}</div>
+          <div v-if="group.boxes.length > 0" class="text-[10px] text-muted-foreground mt-0.5 pl-2">
+            bus {{ group.boxes.join(', ') }}
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Location -->
-  <div
-    v-if="
-      !feature.properties.addresses &&
-      (feature.properties.street_names || feature.properties.postcodes || feature.properties.municipalities)
-    "
-    class="mb-3"
-  >
-    <div class="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">Location</div>
-    <div class="space-y-1 text-xs">
-      <div v-if="feature.properties.street_names" class="flex gap-3">
-        <span class="text-muted-foreground w-20 shrink-0">Street</span>
-        <span class="text-foreground font-medium">{{
-          parsePostgresArray(feature.properties.street_names).join(', ')
-        }}</span>
-      </div>
-      <div v-if="feature.properties.postcodes" class="flex gap-3">
-        <span class="text-muted-foreground w-20 shrink-0">Postcode</span>
-        <span class="text-foreground font-medium">{{
-          parsePostgresArray(feature.properties.postcodes).join(', ')
-        }}</span>
-      </div>
-      <div v-if="feature.properties.municipalities" class="flex gap-3">
-        <span class="text-muted-foreground w-20 shrink-0">Municipality</span>
-        <span class="text-foreground font-medium">{{
-          parsePostgresArray(feature.properties.municipalities).join(', ')
-        }}</span>
+    <!-- Location -->
+    <div
+      v-if="
+        !feature.properties.addresses &&
+        (feature.properties.street_names || feature.properties.postcodes || feature.properties.municipalities)
+      "
+      class="mb-3"
+    >
+      <div class="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">Location</div>
+      <div class="space-y-1 text-xs">
+        <div v-if="feature.properties.street_names" class="flex gap-3">
+          <span class="text-muted-foreground w-20 shrink-0">Street</span>
+          <span class="text-foreground font-medium">{{
+            parsePostgresArray(feature.properties.street_names).join(', ')
+          }}</span>
+        </div>
+        <div v-if="feature.properties.postcodes" class="flex gap-3">
+          <span class="text-muted-foreground w-20 shrink-0">Postcode</span>
+          <span class="text-foreground font-medium">{{
+            parsePostgresArray(feature.properties.postcodes).join(', ')
+          }}</span>
+        </div>
+        <div v-if="feature.properties.municipalities" class="flex gap-3">
+          <span class="text-muted-foreground w-20 shrink-0">Municipality</span>
+          <span class="text-foreground font-medium">{{
+            parsePostgresArray(feature.properties.municipalities).join(', ')
+          }}</span>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- Details (only show if at least one field present) -->
-  <div
-    v-if="
-      feature.properties.parent_area_m2 ||
-      feature.properties.parent_part_count ||
-      feature.properties.survey_date ||
-      feature.properties.origin_label
-    "
-  >
-    <div class="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">Details</div>
-    <div class="space-y-1 text-xs">
-      <div v-if="feature.properties.parent_area_m2" class="flex gap-3">
-        <span class="text-muted-foreground w-20 shrink-0">Area</span>
-        <span class="text-foreground font-medium font-mono">{{ formatArea(feature.properties.parent_area_m2) }}</span>
-      </div>
-      <div v-if="feature.properties.parent_part_count" class="flex gap-3">
-        <span class="text-muted-foreground w-20 shrink-0">Parts</span>
-        <span class="text-foreground font-medium font-mono">{{ feature.properties.parent_part_count }}</span>
-      </div>
-      <div v-if="feature.properties.survey_date" class="flex gap-3">
-        <span class="text-muted-foreground w-20 shrink-0">Surveyed</span>
-        <span class="text-foreground font-medium font-mono">{{ feature.properties.survey_date }}</span>
-      </div>
-      <div v-if="feature.properties.origin_label" class="flex gap-3">
-        <span class="text-muted-foreground w-20 shrink-0">Source</span>
-        <span class="text-foreground font-medium">{{ formatOriginLabel(feature.properties.origin_label) }}</span>
+    <!-- Details (only show if at least one field present) -->
+    <div
+      v-if="
+        feature.properties.parent_area_m2 ||
+        feature.properties.parent_part_count ||
+        feature.properties.survey_date ||
+        feature.properties.origin_label
+      "
+    >
+      <div class="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">Properties</div>
+      <div class="space-y-1 text-xs">
+        <div v-if="feature.properties.parent_area_m2" class="flex gap-3">
+          <span class="text-muted-foreground w-20 shrink-0">Area</span>
+          <span class="text-foreground font-medium font-mono">{{ formatArea(feature.properties.parent_area_m2) }}</span>
+        </div>
+        <div v-if="feature.properties.parent_part_count" class="flex gap-3">
+          <span class="text-muted-foreground w-20 shrink-0">Parts</span>
+          <span class="text-foreground font-medium font-mono">{{ feature.properties.parent_part_count }}</span>
+        </div>
+        <div v-if="feature.properties.survey_date" class="flex gap-3">
+          <span class="text-muted-foreground w-20 shrink-0">Surveyed</span>
+          <span class="text-foreground font-medium font-mono">{{ feature.properties.survey_date }}</span>
+        </div>
+        <div v-if="feature.properties.origin_label" class="flex gap-3">
+          <span class="text-muted-foreground w-20 shrink-0">Source</span>
+          <span class="text-foreground font-medium">{{ feature.properties.origin_label }}</span>
+        </div>
       </div>
     </div>
   </div>
@@ -102,45 +104,6 @@ import { Building2, X } from 'lucide-vue-next'
 import { formatArea } from '~/lib/utils'
 
 const { feature } = defineProps<{ feature: MapGeoJSONFeature }>()
-
-// Helper function to translate GRB building types
-const formatGRBBuildingType = (type: string | undefined): string => {
-  if (!type) return 'Building'
-
-  const translations: Record<string, string> = {
-    afdak: 'Shelter',
-    berging: 'Storage',
-    bijgebouw: 'Outbuilding',
-    garage: 'Garage',
-    'gebouw afgezoomd met virtuele gevels': 'Building with Virtual Facades',
-    hoofdgebouw: 'Main Building',
-    'ingezonken garagetoegang': 'Sunken Garage Entrance',
-    loopbrug: 'Walkway',
-    serre: 'Conservatory',
-    trap: 'Staircase',
-    verdieping: 'Upper Floor',
-    'verheven garagetoegang': 'Elevated Garage Entrance',
-    'zichtbare onderkeldering': 'Visible Basement'
-  }
-
-  return translations[type.toLowerCase()] || type
-}
-
-// Helper function to translate GRB origin labels (Dutch to English)
-const formatOriginLabel = (label: string | undefined): string => {
-  if (!label) return ''
-  const translations: Record<string, string> = {
-    andere: 'Other',
-    'as-built plan': 'As-Built Plan',
-    fotogrammetrisch: 'Photogrammetry',
-    gedigitaliseerd: 'Digitized',
-    'gemeentelijk as-built plan': 'Municipal As-Built Plan',
-    luchtfoto: 'Aerial Photo',
-    'niet gekend': 'Unknown',
-    terreinbezoek: 'Field Survey'
-  }
-  return translations[label.toLowerCase()] || label
-}
 
 // Group addresses that share the same base address, collapsing box numbers
 // E.g. ["Boekfos 49, 1730 Asse", "Boekfos 49 bus 1, 1730 Asse", "Boekfos 49 bus 2, 1730 Asse"]
