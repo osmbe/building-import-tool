@@ -70,9 +70,7 @@
         </div>
         <div v-if="feature.properties.type_code" class="flex gap-3">
           <span class="text-muted-foreground w-20 shrink-0">Type</span>
-          <span class="text-foreground font-medium">
-            {{ feature.properties.type_label }}
-          </span>
+          <span class="text-foreground font-medium">{{ feature.properties.type_label }}</span>
         </div>
         <div v-if="feature.properties.type_code" class="flex gap-3">
           <span class="text-muted-foreground w-20 shrink-0">Type Code</span>
@@ -80,14 +78,12 @@
         </div>
         <div v-if="feature.properties.survey_date" class="flex gap-3">
           <span class="text-muted-foreground w-20 shrink-0">Surveyed</span>
-          <span class="text-foreground font-medium font-mono">{{
-            formatPiccDate(feature.properties.survey_date)
-          }}</span>
+          <span class="text-foreground font-medium font-mono">{{ feature.properties.survey_date }}</span>
         </div>
         <div v-if="candidateDetail(feature.properties, 'date_modif')" class="flex gap-3">
           <span class="text-muted-foreground w-20 shrink-0">Modified</span>
           <span class="text-foreground font-medium font-mono">{{
-            formatPiccDate(String(candidateDetail(feature.properties, 'date_modif')))
+            String(candidateDetail(feature.properties, 'date_modif'))
           }}</span>
         </div>
         <div v-if="candidateDetail(feature.properties, 'georef_id')" class="flex gap-3">
@@ -109,16 +105,4 @@ import { Building2, X } from 'lucide-vue-next'
 import { formatArea, parseSemicolonList } from '~/lib/utils'
 
 const { feature } = defineProps<{ feature: MapGeoJSONFeature }>()
-
-// Helper to format PICC dates to yyyy-mm-dd
-const formatPiccDate = (value: string | undefined): string => {
-  if (!value) return '—'
-  try {
-    const date = new Date(value)
-    if (isNaN(date.getTime())) return value
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-  } catch {
-    return value
-  }
-}
 </script>
