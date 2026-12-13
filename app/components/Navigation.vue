@@ -50,7 +50,7 @@ import SearchBar from '~/components/SearchBar.vue'
 import UserMenu from '~/components/UserMenu.vue'
 import { useAuth } from '~/composables/useAuth'
 
-const emit = defineEmits<{ (e: 'location-select', result: any): void }>()
+const emit = defineEmits<(e: 'location-select', result: any) => void>()
 
 const { user, isAuthenticated, signIn, signOut, isLoading } = useAuth()
 const openAuth = ref(false)

@@ -39,7 +39,7 @@ import { Search, X } from 'lucide-vue-next'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import SearchResults from '~/components/SearchResults.vue'
 
-const emit = defineEmits<{ (e: 'select', result: SearchResult): void }>()
+const emit = defineEmits<(e: 'select', result: SearchResult) => void>()
 
 const query = ref('')
 const results = ref<SearchResult[]>([])

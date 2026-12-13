@@ -61,7 +61,7 @@ const { results, isLoading, searchHistory, query } = defineProps<{
   query: string
 }>()
 
-defineEmits<{ (e: 'select', item: SearchResult): void }>()
+defineEmits<(e: 'select', item: SearchResult) => void>()
 
 const iconFor = (type: SearchResult['type']) => {
   switch (type) {

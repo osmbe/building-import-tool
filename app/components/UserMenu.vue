@@ -84,7 +84,7 @@ import type { OSMUser } from '~/composables/useAuth'
 import { computed } from 'vue'
 
 const { user } = defineProps<{ user: OSMUser }>()
-defineEmits<{ (e: 'sign-out'): void }>()
+defineEmits<(e: 'sign-out') => void>()
 
 const initials = computed(() => {
   const n = user.displayName || user.username
