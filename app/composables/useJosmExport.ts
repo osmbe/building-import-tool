@@ -107,15 +107,7 @@ export const useJosmExport = () => {
     const osmXml = convertToOsmXml(geojson)
 
     // Check if data is too large for direct transfer
-    const testParams = new URLSearchParams({
-      data: osmXml,
-      layer_name: layerName,
-      new_layer: 'true',
-      upload_policy: 'never'
-    })
-    const testUrl = `${getJosmUrl()}/load_data?${testParams.toString()}`
-    // Use a higher threshold - most browsers and JOSM support URLs up to 32KB
-    const useFallback = testUrl.length > 30000
+    const useFallback = geojson.features.length > 250
 
     let fileUrl: string | null = null
 
@@ -136,19 +128,12 @@ export const useJosmExport = () => {
         const browserHost = window.location.host
         fileUrl = `${browserProtocol}//${browserHost}/exports/${filename}`
 
-        // Fetch the file content ourselves
-        const fileResponse = await fetch(fileUrl)
-        if (!fileResponse.ok) throw new Error(`Failed to fetch uploaded file: ${fileResponse.status}`)
-
-        const fileContent = await fileResponse.text()
-
-        // Send the actual data to JOSM via /load_data endpoint
-        const josmUrl = `${getJosmUrl()}/load_data`
+        const josmUrl = `${getJosmUrl()}/import`
         const params = new URLSearchParams({
-          data: fileContent,
           layer_name: layerName,
           new_layer: 'true',
-          upload_policy: 'never'
+          upload_policy: 'never',
+          url: fileUrl // Must be the last parameter, everything after "&url=" is interpreted as URL, even if it contains "&" characters.
         })
 
         const importResponse = await fetch(`${josmUrl}?${params.toString()}`, {
