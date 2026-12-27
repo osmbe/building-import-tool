@@ -52,6 +52,11 @@ export default defineNuxtConfig({
     },
     rateLimiter: false
   },
+  routeRules: {
+    '/api/export/upload': {
+      security: { xssValidator: false }
+    }
+  },
   ssr: false,
   typescript: { strict: true, typeCheck: false },
   vite: {
