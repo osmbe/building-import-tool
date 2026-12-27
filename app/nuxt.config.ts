@@ -19,6 +19,11 @@ export default defineNuxtConfig({
     port: 3000
   },
   modules: ['nuxt-security'],
+  routeRules: {
+    '/api/export/upload': {
+      security: { xssValidator: false }
+    }
+  },
   runtimeConfig: {
     // Private keys (only available server-side)
     jwtSecret: process.env.JWT_SECRET,
