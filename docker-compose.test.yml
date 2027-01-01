@@ -24,7 +24,7 @@ x-martin: &martin
 
 services:
   postgres:
-    image: postgis/postgis:18-3.6
+    image: postgis/postgis:18-3.7
     # The image is amd64 only; on Apple Silicon this runs under emulation.
     platform: linux/amd64
     environment:
