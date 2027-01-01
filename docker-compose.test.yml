@@ -14,7 +14,7 @@ x-db-env: &db-env
   BASE_URL: http://localhost:3000
 
 x-martin: &martin
-  image: ghcr.io/maplibre/martin:1.16.1
+  image: ghcr.io/maplibre/martin:2.1.0
   command: ["--config", "/config.yaml"]
   environment: *db-env
   profiles: ["martin"]
