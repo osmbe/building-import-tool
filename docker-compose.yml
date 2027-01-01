@@ -63,7 +63,7 @@ services:
 
   # Martin Tile Server - GRB, PICC, UrbIS Data
   be2osm-tiles:
-    image: ghcr.io/maplibre/martin:1.16.1
+    image: ghcr.io/maplibre/martin:2.1.0
     container_name: be2osm-tiles
     command: ["--config", "/config.yaml"]
     environment:
@@ -88,7 +88,7 @@ services:
 
   # Martin Tile Server - OSM Data
   osm-tiles:
-    image: ghcr.io/maplibre/martin:1.16.1
+    image: ghcr.io/maplibre/martin:2.1.0
     container_name: be2osm-osm-tiles
     command: ["--config", "/config.yaml"]
     environment:
