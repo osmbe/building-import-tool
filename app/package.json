@@ -18,19 +18,19 @@
     "typecheck": "nuxt prepare && vue-tsc -b --noEmit"
   },
   "dependencies": {
-    "@turf/area": "^7.4.0",
-    "@turf/bbox-polygon": "^7.4.0",
+    "@turf/area": "^7.5.1",
+    "@turf/bbox-polygon": "^7.5.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-vue-next": "^1.0.0",
-    "maplibre-gl": "^6.20.0",
-    "mapshaper": "^0.8.14",
-    "nuxt": "^4.7.0",
+    "maplibre-gl": "^6.23.1",
+    "mapshaper": "^0.8.38",
+    "nuxt": "^4.7.1",
     "nuxt-security": "^2.7.0",
     "pg": "^8.23.1",
     "radix-vue": "^1.9.17",
-    "tailwind-merge": "^3.7.1",
-    "vue": "^3.5.44",
+    "tailwind-merge": "^3.7.3",
+    "vue": "^3.5.48",
     "zod": "^4.6.7"
   },
   "devDependencies": {
